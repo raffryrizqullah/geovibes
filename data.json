@@ -1,0 +1,197 @@
+[
+    {
+        "id": 1,
+        "name": "Rizki Ramadhan",
+        "role": "Full-stack Developer",
+        "site": "Braga Digital Hub",
+        "coords": [-6.9175, 107.6191],
+        "scores": {
+            "d1": 5, "d2": 4, "d3": 5, "d4": 4,
+            "d5": 4, "d6": 2, "d7": 5, "d8": 4,
+            "d9": 5, "d10": 4, "d11": 5
+        },
+        "env": {"noise": 45, "temp": 24, "pollution": 35}
+    },
+    {
+        "id": 2,
+        "name": "Dewi Lestari",
+        "role": "UI/UX Designer",
+        "site": "Braga Digital Hub",
+        "coords": [-6.9180, 107.6195],
+        "scores": {
+            "d1": 4, "d2": 5, "d3": 4, "d4": 5,
+            "d5": 5, "d6": 1, "d7": 4, "d8": 5,
+            "d9": 4, "d10": 5, "d11": 5
+        },
+        "env": {"noise": 42, "temp": 23, "pollution": 30}
+    },
+    {
+        "id": 3,
+        "name": "Siti Fatimah",
+        "role": "Operator Mesin Jahit",
+        "site": "Cimahi Garment Industries",
+        "coords": [-6.8722, 107.5425],
+        "scores": {
+            "d1": 4, "d2": 5, "d3": 4, "d4": 4,
+            "d5": 3, "d6": 4, "d7": 2, "d8": 3,
+            "d9": 3, "d10": 2, "d11": 3
+        },
+        "env": {"noise": 85, "temp": 32, "pollution": 65}
+    },
+    {
+        "id": 4,
+        "name": "Budi Santoso",
+        "role": "Supervisor Produksi",
+        "site": "Cimahi Garment Industries",
+        "coords": [-6.8730, 107.5430],
+        "scores": {
+            "d1": 3, "d2": 2, "d3": 3, "d4": 3,
+            "d5": 5, "d6": 2, "d7": 4, "d8": 5,
+            "d9": 4, "d10": 5, "d11": 4
+        },
+        "env": {"noise": 80, "temp": 30, "pollution": 60}
+    },
+    {
+        "id": 5,
+        "name": "Andi Wirawan",
+        "role": "Forklift Operator",
+        "site": "Margaasih Distribution Center",
+        "coords": [-6.9456, 107.5689],
+        "scores": {
+            "d1": 4, "d2": 4, "d3": 5, "d4": 4,
+            "d5": 4, "d6": 2, "d7": 4, "d8": 4,
+            "d9": 4, "d10": 5, "d11": 4
+        },
+        "env": {"noise": 70, "temp": 28, "pollution": 50}
+    },
+    {
+        "id": 6,
+        "name": "Maya Kartika",
+        "role": "QC Inspector",
+        "site": "Margahayu Food Processing",
+        "coords": [-6.9589, 107.6234],
+        "scores": {
+            "d1": 5, "d2": 4, "d3": 4, "d4": 5,
+            "d5": 4, "d6": 1, "d7": 5, "d8": 4,
+            "d9": 5, "d10": 4, "d11": 5
+        },
+        "env": {"noise": 65, "temp": 26, "pollution": 45}
+    },
+    {
+        "id": 7,
+        "name": "Joko Prasetyo",
+        "role": "Head Chef",
+        "site": "Margahayu Food Processing",
+        "coords": [-6.9595, 107.6240],
+        "scores": {
+            "d1": 5, "d2": 5, "d3": 4, "d4": 5,
+            "d5": 3, "d6": 4, "d7": 2, "d8": 3,
+            "d9": 3, "d10": 2, "d11": 3
+        },
+        "env": {"noise": 75, "temp": 34, "pollution": 55}
+    },
+    {
+        "id": 8,
+        "name": "Rina Amelia",
+        "role": "Furniture Designer",
+        "site": "Baleendah Craft Workshop",
+        "coords": [-7.0156, 107.6378],
+        "scores": {
+            "d1": 4, "d2": 5, "d3": 5, "d4": 4,
+            "d5": 5, "d6": 1, "d7": 4, "d8": 5,
+            "d9": 5, "d10": 5, "d11": 4
+        },
+        "env": {"noise": 60, "temp": 27, "pollution": 40}
+    },
+    {
+        "id": 9,
+        "name": "Hendra Gunawan",
+        "role": "Tukang Kayu Senior",
+        "site": "Baleendah Craft Workshop",
+        "coords": [-7.0160, 107.6385],
+        "scores": {
+            "d1": 2, "d2": 3, "d3": 3, "d4": 2,
+            "d5": 5, "d6": 2, "d7": 5, "d8": 4,
+            "d9": 4, "d10": 5, "d11": 5
+        },
+        "env": {"noise": 68, "temp": 29, "pollution": 48}
+    },
+    {
+        "id": 10,
+        "name": "Nia Kurniawati",
+        "role": "QC Sepatu",
+        "site": "Rancaekek Footwear Plant",
+        "coords": [-6.9689, 107.7678],
+        "scores": {
+            "d1": 4, "d2": 4, "d3": 5, "d4": 4,
+            "d5": 4, "d6": 2, "d7": 4, "d8": 5,
+            "d9": 4, "d10": 4, "d11": 5
+        },
+        "env": {"noise": 72, "temp": 30, "pollution": 52}
+    },
+    {
+        "id": 11,
+        "name": "Asep Suryadi",
+        "role": "Operator Cutting",
+        "site": "Rancaekek Footwear Plant",
+        "coords": [-6.9695, 107.7685],
+        "scores": {
+            "d1": 4, "d2": 5, "d3": 4, "d4": 4,
+            "d5": 2, "d6": 5, "d7": 3, "d8": 2,
+            "d9": 2, "d10": 3, "d11": 3
+        },
+        "env": {"noise": 88, "temp": 33, "pollution": 70}
+    },
+    {
+        "id": 12,
+        "name": "Lina Marlina",
+        "role": "HSE Officer",
+        "site": "Cilengkrang Bricks Factory",
+        "coords": [-6.9234, 107.7234],
+        "scores": {
+            "d1": 5, "d2": 4, "d3": 4, "d4": 5,
+            "d5": 5, "d6": 1, "d7": 5, "d8": 4,
+            "d9": 5, "d10": 4, "d11": 5
+        },
+        "env": {"noise": 55, "temp": 28, "pollution": 42}
+    },
+    {
+        "id": 13,
+        "name": "Tono Hermawan",
+        "role": "Farm Manager",
+        "site": "Cimenyan Agro Plantation",
+        "coords": [-6.8456, 107.6589],
+        "scores": {
+            "d1": 3, "d2": 2, "d3": 3, "d4": 3,
+            "d5": 5, "d6": 1, "d7": 5, "d8": 5,
+            "d9": 5, "d10": 4, "d11": 5
+        },
+        "env": {"noise": 48, "temp": 22, "pollution": 25}
+    },
+    {
+        "id": 14,
+        "name": "Yuni Setiawati",
+        "role": "Harvest Worker",
+        "site": "Cimenyan Agro Plantation",
+        "coords": [-6.8460, 107.6595],
+        "scores": {
+            "d1": 5, "d2": 5, "d3": 4, "d4": 5,
+            "d5": 4, "d6": 1, "d7": 5, "d8": 4,
+            "d9": 4, "d10": 5, "d11": 5
+        },
+        "env": {"noise": 45, "temp": 20, "pollution": 20}
+    },
+    {
+        "id": 15,
+        "name": "Dedi Supriadi",
+        "role": "Tour Guide",
+        "site": "Lembang Highland Resort",
+        "coords": [-6.8112, 107.6178],
+        "scores": {
+            "d1": 2, "d2": 2, "d3": 1, "d4": 2,
+            "d5": 2, "d6": 5, "d7": 2, "d8": 2,
+            "d9": 1, "d10": 2, "d11": 2
+        },
+        "env": {"noise": 58, "temp": 19, "pollution": 28}
+    }
+]
