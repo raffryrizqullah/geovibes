@@ -1,0 +1,506 @@
+// ========================================
+// GLOBAL VARIABLES & STATE
+// ========================================
+let map;
+let currentView = 'dashboard';
+let employeesData = [];
+
+// ========================================
+// VIEW NAVIGATION SYSTEM
+// ========================================
+function showView(viewName) {
+    // Hide all sections
+    document.querySelectorAll('.view-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Show selected section
+    const targetView = document.getElementById(`${viewName}-view`);
+    if (targetView) {
+        targetView.classList.add('active');
+    }
+    
+    // Update nav tabs
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    currentView = viewName;
+    
+    // Load data jika diperlukan
+    if (viewName === 'sensor') {
+        loadSensorUsers();
+    }
+    
+    // Re-render map jika kembali ke dashboard
+    if (viewName === 'dashboard' && map) {
+        setTimeout(() => map.invalidateSize(), 100);
+    }
+}
+
+// ========================================
+// TOAST NOTIFICATION SYSTEM
+// ========================================
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = `toast ${type} show`;
+    
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 3000);
+}
+
+// ========================================
+// UTILITY FUNCTIONS
+// ========================================
+function formatNumber(value, decimals = 1) {
+    return Number(value).toFixed(decimals);
+}
+
+function getProgressColor(value, threshold, type) {
+    if (type === 'E' || type === 'K') {
+        return value > 2.5 ? '#2ECC71' : '#E74C3C';
+    } else if (type === 'R') {
+        return value > 3.0 ? '#2ECC71' : '#E74C3C';
+    }
+    return '#95A5A6';
+}
+
+function getThresholdText(value, threshold, type) {
+    const passed = (type === 'R' && value > 3.0) || 
+                   ((type === 'E' || type === 'K') && value > 2.5);
+    
+    if (passed) {
+        return `<span class="threshold-ok">✓ Above threshold (${threshold})</span>`;
+    } else {
+        return `<span class="threshold-warning">⚠ Below threshold (${threshold})</span>`;
+    }
+}
+
+// ========================================
+// AJAX - LOAD DASHBOARD DATA
+// ========================================
+async function loadDashboardData() {
+    try {
+        const response = await fetch('/api/dashboard-data');
+        const result = await response.json();
+        
+        if (result.success) {
+            employeesData = result.employees;
+            
+            // Render components
+            renderRiskAlerts(result.employees);
+            renderMap(result.employees);
+            renderEmployeeCards(result.employees);
+        } else {
+            showToast('❌ Error loading data: ' + result.message, 'error');
+        }
+    } catch (error) {
+        console.error('Failed to load dashboard data:', error);
+        showToast('❌ Network error', 'error');
+    }
+}
+
+// ========================================
+// RENDER FUNCTIONS
+// ========================================
+
+// 1. Render Risk Alerts - Notification Style
+function renderRiskAlerts(employees) {
+    const container = document.getElementById('alert-container');
+    if (!container) return;
+    
+    const riskyEmployees = employees.filter(emp => emp.has_risk);
+    
+    // No risks detected
+    if (riskyEmployees.length === 0) {
+        container.innerHTML = `
+            <div class="notifications-container">
+                <div class="success-alert">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="success-svg" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div class="error-prompt-container">
+                            <p class="success-prompt-heading">✓ No Critical Risks</p>
+                            <div class="error-prompt-wrap">
+                                <p>All employees are within safe thresholds.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    // Render alerts with severity
+    const alertsHTML = riskyEmployees.map(emp => {
+        // Determine severity
+        const isCritical = emp.pattern.type === 'D' || 
+                          emp.alerts.some(a => a.message.includes('≤ 2.0') || a.message.includes('Urgent'));
+        
+        const alertClass = isCritical ? 'error-alert' : 'warning-alert';
+        const svgClass = isCritical ? 'error-svg' : 'warning-svg';
+        const headingClass = isCritical ? 'error-prompt-heading' : 'warning-prompt-heading';
+        const severity = isCritical ? 'Critical Risk' : 'Warning';
+        
+        // SVG icons
+        const svgIcon = isCritical ? 
+            `<path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" fill-rule="evenodd"></path>` :
+            `<path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v4a1 1 0 102 0V7zm-1 8a1 1 0 100-2 1 1 0 000 2z"></path>`;
+        
+        return `
+            <div class="${alertClass}">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="${svgClass}" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            ${svgIcon}
+                        </svg>
+                    </div>
+                    <div class="error-prompt-container">
+                        <p class="${headingClass}">${emp.name} - ${severity}</p>
+                        <div class="error-prompt-wrap">
+                            <p class="alert-site">${emp.site}</p>
+                            <ul class="error-prompt-list">
+                                ${emp.alerts.map(alert => `<li>${alert.message}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    container.innerHTML = `<div class="notifications-container">${alertsHTML}</div>`;
+}
+
+// 2. Render Map with Colored Markers
+function renderMap(employees) {
+    if (!map) {
+        map = L.map('map').setView([-2.543, 115.678], 14);
+        
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            maxZoom: 19
+        }).addTo(map);
+    } else {
+        // Clear existing markers
+        map.eachLayer(layer => {
+            if (layer instanceof L.CircleMarker) {
+                map.removeLayer(layer);
+            }
+        });
+    }
+    
+    if (employees.length === 0) return;
+    
+    employees.forEach(emp => {
+        const circle = L.circleMarker(emp.coords, {
+            color: emp.pattern.color,
+            fillColor: emp.pattern.color,
+            fillOpacity: 0.8,
+            radius: 12,
+            weight: 2
+        }).addTo(map);
+        
+        const popupContent = `
+            <div style="text-align:center;">
+                <strong>${emp.name}</strong><br>
+                <span style="font-size:0.8rem; color:#777;">${emp.site}</span><br>
+                <b style="color:${emp.pattern.color}; font-size:1.2rem;">${emp.pattern.type} - ${emp.pattern.label}</b>
+                <hr style="margin: 8px 0;">
+                <div style="text-align:left; font-size:0.85rem;">
+                    <div>E (Energi): <b>${emp.pillars.E}</b></div>
+                    <div>R (Resilience): <b>${emp.pillars.R}</b></div>
+                    <div>K (Kepuasan): <b>${emp.pillars.K}</b></div>
+                </div>
+            </div>
+        `;
+        circle.bindPopup(popupContent);
+    });
+    
+    // Auto zoom
+    const group = new L.featureGroup(employees.map(e => L.marker(e.coords)));
+    map.fitBounds(group.getBounds().pad(0.2));
+}
+
+// 3. Render Employee Cards dengan Glass-morphism Layout
+function renderEmployeeCards(employees) {
+    const container = document.querySelector('.stats-grid');
+    if (!container) return;
+    
+    container.innerHTML = employees.map(emp => {
+        const ePercent = Math.round((emp.pillars.E / 5) * 100);
+        const rPercent = Math.round((emp.pillars.R / 5) * 100);
+        const kPercent = Math.round((emp.pillars.K / 5) * 100);
+        const wbPercent = emp.wellbeing.percentage;
+        
+        return `
+        <div class="compact-card" 
+             style="border-top: 4px solid ${emp.pattern.color}" 
+             onclick="viewEmployeeDetail(${emp.id})"
+             data-emp-id="${emp.id}">
+            <!-- Card Header -->
+            <div class="compact-header">
+                <div class="employee-info">
+                    <h3 class="employee-name">${emp.name}</h3>
+                    <span class="site-badge">${emp.site}</span>
+                </div>
+                <span class="pattern-badge" style="background-color: ${emp.pattern.color}">
+                    ${emp.pattern.type}
+                </span>
+            </div>
+            
+            <!-- Metrics Grid 2x2 -->
+            <div class="metrics-grid">
+                <!-- Pilar E -->
+                <div class="metric-box pilar-e">
+                    <span class="metric-label">⚡ Energi</span>
+                    <div class="circular-progress">
+                        <svg width="70" height="70" viewBox="0 0 70 70">
+                            <circle class="progress-bg" cx="35" cy="35" r="30"></circle>
+                            <circle class="progress-bar" cx="35" cy="35" r="30" 
+                                    style="stroke: #F39C12; stroke-dasharray: ${(ePercent/100) * 188.4}, 188.4"></circle>
+                        </svg>
+                        <div class="progress-text">
+                            <span class="progress-value">${formatNumber(emp.pillars.E)}</span>
+                            <span class="progress-percent">${ePercent}%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pilar R -->
+                <div class="metric-box pilar-r">
+                    <span class="metric-label">🛡️ Resilience</span>
+                    <div class="circular-progress">
+                        <svg width="70" height="70" viewBox="0 0 70 70">
+                            <circle class="progress-bg" cx="35" cy="35" r="30"></circle>
+                            <circle class="progress-bar" cx="35" cy="35" r="30" 
+                                    style="stroke: #2ECC71; stroke-dasharray: ${(rPercent/100) * 188.4}, 188.4"></circle>
+                        </svg>
+                        <div class="progress-text">
+                            <span class="progress-value">${formatNumber(emp.pillars.R)}</span>
+                            <span class="progress-percent">${rPercent}%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pilar K -->
+                <div class="metric-box pilar-k">
+                    <span class="metric-label">😊 Kepuasan</span>
+                    <div class="circular-progress">
+                        <svg width="70" height="70" viewBox="0 0 70 70">
+                            <circle class="progress-bg" cx="35" cy="35" r="30"></circle>
+                            <circle class="progress-bar" cx="35" cy="35" r="30" 
+                                    style="stroke: #9B59B6; stroke-dasharray: ${(kPercent/100) * 188.4}, 188.4"></circle>
+                        </svg>
+                        <div class="progress-text">
+                            <span class="progress-value">${formatNumber(emp.pillars.K)}</span>
+                            <span class="progress-percent">${kPercent}%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pattern Info -->
+                <div class="metric-box pattern-box">
+                    <span class="metric-label">Pattern</span>
+                    <div class="pattern-display">
+                        <div class="pattern-circle" style="background-color: ${emp.pattern.color}">
+                            ${emp.pattern.type}
+                        </div>
+                        <span class="pattern-text">${emp.pattern.label}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Card Footer -->
+            <div class="compact-footer">
+                <div class="wellbeing-score">
+                    <span class="wb-label">Overall Well-being</span>
+                    <span class="wb-value" style="color: ${emp.wellbeing.color}">
+                        ${emp.wellbeing.label} (${wbPercent}%)
+                    </span>
+                </div>
+                <div class="risk-status ${emp.has_risk ? 'has-risk' : 'no-risk'}">
+                    ${emp.has_risk ? 
+                        `⚠️ ${emp.alerts.length} issue(s)` : 
+                        '✓ No Risk'
+                    }
+                </div>
+            </div>
+        </div>
+        `;
+    }).join('');
+}
+
+// View Employee Detail (untuk onclick handler)
+function viewEmployeeDetail(empId) {
+    console.log('Viewing employee detail:', empId);
+    // Future: Open modal dengan full detail employee
+    showToast(`Employee ID ${empId} details`, 'info');
+}
+
+// ========================================
+// AJAX FUNCTIONS
+// ========================================
+
+// Form Submission (Kuesioner)
+async function submitKuesioner(formData) {
+    try {
+        const response = await fetch('/api/submit', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('✅ Data berhasil disimpan!', 'success');
+            
+            // Reset form
+            document.getElementById('kuesionerForm').reset();
+            
+            // Refresh dashboard data
+            setTimeout(() => {
+                loadDashboardData();
+                showView('dashboard');
+            }, 1500);
+        } else {
+            showToast('❌ Error: ' + result.message, 'error');
+        }
+        
+    } catch (error) {
+        showToast('❌ Network error: ' + error.message, 'error');
+    }
+}
+
+// Load Sensor Users
+async function loadSensorUsers() {
+    try {
+        const response = await fetch('/api/sensors');
+        const result = await response.json();
+        
+        if (result.success) {
+            const select = document.getElementById('sensorUserId');
+            select.innerHTML = '<option value="">-- Pilih Employee --</option>';
+            
+            result.users.forEach(user => {
+                const option = document.createElement('option');
+                option.value = user.id;
+                option.textContent = `${user.name} (${user.site})`;
+                select.appendChild(option);
+            });
+        }
+        
+    } catch (error) {
+        console.error('Failed to load sensor users:', error);
+    }
+}
+
+// Update Sensor Data
+async function updateSensor(userId, sensorData) {
+    try {
+        const response = await fetch(`/api/sensor/${userId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(sensorData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('✅ Sensor data berhasil diupdate!', 'success');
+            
+            // Refresh dashboard setelah 1 detik
+            setTimeout(() => {
+                loadDashboardData();
+            }, 1500);
+        } else {
+            showToast('❌ Error: ' + result.message, 'error');
+        }
+        
+    } catch (error) {
+        showToast('❌ Network error: ' + error.message, 'error');
+    }
+}
+
+// ========================================
+// EVENT LISTENERS
+// ========================================
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // 1. Load Dashboard Data
+    loadDashboardData();
+    
+    // 2. Form Submit Handler (Kuesioner)
+    const kuesionerForm = document.getElementById('kuesionerForm');
+    if (kuesionerForm) {
+        kuesionerForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('form-submit-text').style.display = 'none';
+            document.getElementById('form-loading').style.display = 'inline';
+            
+            // Collect form data
+            const formData = {};
+            const formElements = new FormData(e.target);
+            
+            for (let [key, value] of formElements.entries()) {
+                // Convert range values to numbers
+                if (key.startsWith('d')) {
+                    formData[key] = parseInt(value);
+                } else {
+                    formData[key] = value;
+                }
+            }
+            
+            await submitKuesioner(formData);
+            
+            // Hide loading
+            document.getElementById('form-submit-text').style.display = 'inline';
+            document.getElementById('form-loading').style.display = 'none';
+        });
+    }
+    
+    // 3. Sensor Form Submit Handler
+    const sensorForm = document.getElementById('sensorForm');
+    if (sensorForm) {
+        sensorForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const userId = document.getElementById('sensorUserId').value;
+            
+            if (!userId) {
+                showToast('⚠️ Pilih employee terlebih dahulu!', 'warning');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('sensor-submit-text').style.display = 'none';
+            document.getElementById('sensor-loading').style.display = 'inline';
+            
+            const sensorData = {
+                noise: parseInt(document.getElementById('noiseSlider').value),
+                temp: parseInt(document.getElementById('tempSlider').value),
+                pollution: parseInt(document.getElementById('pollutionSlider').value)
+            };
+            
+            await updateSensor(userId, sensorData);
+            
+            // Hide loading
+            document.getElementById('sensor-submit-text').style.display = 'inline';
+            document.getElementById('sensor-loading').style.display = 'none';
+        });
+    }
+});
