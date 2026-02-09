@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IoT Simulator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="background-color: #2C3E50; display: flex; justify-content: center; padding: 20px; color: white;">
+
+    <div class="card" style="width: 100%; max-width: 600px; background: #34495E; border: none;">
+        <h2 style="text-align: center; margin-bottom: 5px;">🎛️ Environment Simulator</h2>
+        <p style="text-align: center; opacity: 0.8; margin-bottom: 30px;">Adjust slider to trigger Risk Alerts.</p>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label style="color: white;">Target Employee</label>
+                <select name="user_id" class="input-field">
+                    {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.name }} ({{ user.site }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-top: 20px;">
+                <label style="color: #E74C3C;">🔊 Noise (dB) [Alert > 85]</label>
+                <input type="range" name="noise" min="40" max="120" value="60" 
+                       oninput="this.nextElementSibling.innerText = this.value">
+                <span style="float: right; font-weight: bold;">60</span>
+            </div>
+
+            <div class="form-group">
+                <label style="color: #E67E22;">🌡️ Temperature (°C) [Alert > 38]</label>
+                <input type="range" name="temp" min="20" max="50" value="28" 
+                       oninput="this.nextElementSibling.innerText = this.value">
+                <span style="float: right; font-weight: bold;">28</span>
+            </div>
+
+            <div class="form-group">
+                <label style="color: #95A5A6;">🌫️ Pollution (AQI) [Alert > 100]</label>
+                <input type="range" name="pollution" min="0" max="300" value="40" 
+                       oninput="this.nextElementSibling.innerText = this.value">
+                <span style="float: right; font-weight: bold;">40</span>
+            </div>
+
+            <button type="submit" class="btn-primary" style="background-color: #E74C3C; margin-top: 20px;">UPDATE SENSORS</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="/dashboard" style="color: #3498DB; text-decoration: none;">&larr; Back to Dashboard</a>
+        </div>
+    </div>
+
+</body>
+</html>
