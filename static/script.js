@@ -242,9 +242,9 @@ function renderEmployeeCards(employees) {
         
         return `
         <div class="compact-card" 
-             style="border-top: 4px solid ${emp.pattern.color}" 
-             onclick="viewEmployeeDetail(${emp.id})"
-             data-emp-id="${emp.id}">
+
+            onclick="viewEmployeeDetail(${emp.id})"
+            data-emp-id="${emp.id}">
             <!-- Card Header -->
             <div class="compact-header">
                 <div class="employee-info">

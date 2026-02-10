@@ -59,7 +59,7 @@ html {
 
 body { 
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #FEFFFC 0%, #FEFFFC 100%);
     background-attachment: fixed;
     color: var(--text-primary);
     line-height: 1.6;
@@ -72,7 +72,7 @@ body {
 /* NAVBAR - Enhanced with Tabs */
 /* ======================================== */
 .navbar { 
-    background: rgba(255, 255, 255, 0.95);
+    background: #FEFFFC;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     padding: var(--space-md) var(--space-xl); 
@@ -306,7 +306,6 @@ body {
     border-radius: 0.75rem;
     padding: 1rem;
     background-color: rgb(254 242 242);
-    border-left: 4px solid #E74C3C;
     animation: slideIn 0.3s ease;
 }
 
@@ -329,7 +328,6 @@ body {
     border-radius: 0.75rem;
     padding: 1rem;
     background-color: rgb(254 252 232);
-    border-left: 4px solid #F1C40F;
     animation: slideIn 0.3s ease;
 }
 
@@ -351,7 +349,6 @@ body {
     border-radius: 0.75rem;
     padding: 1rem;
     background-color: rgb(240 253 244);
-    border-left: 4px solid #2ECC71;
     animation: slideIn 0.3s ease;
 }
 
