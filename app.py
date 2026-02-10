@@ -1,8 +1,74 @@
 from flask import Flask, render_template, request, redirect, url_for, jsonify
 import data_manager as dm
 import random
+import requests
+from datetime import datetime
+from flask_socketio import SocketIO, emit
+import threading
+import time
+import math
 
 app = Flask(__name__)
+app.config['SECRET_KEY'] = 'geovibes-secret-2026'
+socketio = SocketIO(app, cors_allowed_origins="*")
+
+# ========================================
+# SENSOR SIMULATOR (Integrated from sensor_data.py)
+# ========================================
+
+class SensorSimulator:
+    def __init__(self):
+        self.temp_base = 26.0
+        self.aqi_current = 45
+        self.tick = 0
+        self.is_running = False
+
+    def get_noise(self):
+        """Noise with 10% spike probability"""
+        base_noise = random.uniform(35.0, 45.0)
+        if random.random() < 0.10:
+            spike = random.uniform(20.0, 40.0)
+            return round(base_noise + spike, 1)
+        return round(base_noise, 1)
+
+    def get_temperature(self):
+        """Temperature with sine wave pattern"""
+        self.tick += 0.1
+        variation = math.sin(self.tick) * 2
+        jitter = random.uniform(-0.2, 0.2)
+        return round(self.temp_base + variation + jitter, 1)
+
+    def get_aqi(self):
+        """AQI with random walk"""
+        change = random.randint(-3, 5)
+        self.aqi_current += change
+        self.aqi_current = max(0, min(500, self.aqi_current))
+        return self.aqi_current
+
+    def get_all_readings(self):
+        """Get all sensor readings at once"""
+        return {
+            'noise': self.get_noise(),
+            'temperature': self.get_temperature(),
+            'aqi': self.get_aqi(),
+            'timestamp': datetime.now().strftime('%H:%M:%S')
+        }
+
+# Global sensor instance
+sensor_simulator = SensorSimulator()
+
+# ========================================
+# BACKGROUND THREAD FOR SENSOR STREAMING
+# ========================================
+
+def sensor_stream_thread():
+    """Background thread to stream sensor data via WebSocket"""
+    while sensor_simulator.is_running:
+        data = sensor_simulator.get_all_readings()
+        socketio.emit('sensor_data', data, namespace='/sensor')
+        time.sleep(1)  # Update every second
+
+stream_thread = None
 
 # ========================================
 # HTML ROUTES
@@ -58,9 +124,14 @@ def input_kuesioner():
         
     return render_template('form.html')
 
-@app.route('/sensor', methods=['GET', 'POST'])
+@app.route('/sensor', methods=['GET'])
+def sensor_monitor():
+    """Real-time sensor monitoring dashboard"""
+    return render_template('sensor_realtime.html')
+
+@app.route('/sensor-legacy', methods=['GET', 'POST'])
 def sensor_sim():
-    """Legacy route - masih bisa diakses langsung"""
+    """Legacy route - manual sensor simulator"""
     if request.method == 'POST':
         user_id = int(request.form.get('user_id'))
         env_data = {
@@ -125,13 +196,18 @@ def api_dashboard_data():
 @app.route('/api/submit', methods=['POST'])
 def api_submit_form():
     """
-    POST kuesioner submission via AJAX.
+    POST kuesioner submission via AJAX with GPS location.
     
     Expected JSON: {
         'name': str,
         'role': str,
         'site': str,
-        'd1_1': int, 'd1_2': int, ... 'd11_2': int
+        'd1_1': int, 'd1_2': int, ... 'd11_2': int,
+        'work_latitude': float (optional),
+        'work_longitude': float (optional),
+        'work_address': str (optional),
+        'work_accuracy': float (optional),
+        'work_source': str (optional)
     }
     
     Returns:
@@ -152,17 +228,36 @@ def api_submit_form():
             avg_dim = (int(v1) + int(v2)) / 2
             final_scores[f'd{i}'] = avg_dim
 
-        # Random coords (simulasi geolocation)
-        base_lat, base_long = -2.543, 115.678
+        # Extract work location data (NEW)
+        work_location = None
+        if form_data.get('work_latitude') and form_data.get('work_longitude'):
+            work_location = {
+                'latitude': float(form_data.get('work_latitude')),
+                'longitude': float(form_data.get('work_longitude')),
+                'address': form_data.get('work_address', 'Unknown'),
+                'accuracy': float(form_data.get('work_accuracy', 0)),
+                'captured_at': datetime.now().isoformat(),
+                'source': form_data.get('work_source', 'gps')
+            }
+        
+        # Use work_location coords for map, fallback to random
+        if work_location:
+            coords = [work_location['latitude'], work_location['longitude']]
+        else:
+            # Fallback to random (existing behavior)
+            base_lat, base_long = -2.543, 115.678
+            coords = [
+                base_lat + random.uniform(-0.01, 0.01), 
+                base_long + random.uniform(-0.01, 0.01)
+            ]
         
         new_employee = {
             "name": form_data.get('name'),
             "role": form_data.get('role'),
             "site": form_data.get('site'),
-            "coords": [
-                base_lat + random.uniform(-0.01, 0.01), 
-                base_long + random.uniform(-0.01, 0.01)
-            ],
+            "coords": coords,
+            "work_location": work_location,  # NEW
+            "saved_locations": [],  # NEW
             "scores": final_scores,
             "env": {"noise": 50, "temp": 30, "pollution": 20}
         }
@@ -304,5 +399,207 @@ def api_get_employee(emp_id):
         }), 500
 
 
+# ========================================
+# GPS LOCATION API ROUTES
+# ========================================
+
+@app.route('/api/geocode', methods=['POST'])
+def api_reverse_geocode():
+    """
+    Reverse geocoding - convert lat/lng to address.
+    Using OpenStreetMap Nominatim (free).
+    
+    Expected JSON: {
+        'latitude': float,
+        'longitude': float
+    }
+    
+    Returns:
+        JSON: {
+            'success': True,
+            'address': str,
+            'full_data': dict
+        }
+    """
+    try:
+        data = request.get_json()
+        lat = data.get('latitude')
+        lng = data.get('longitude')
+        
+        if not lat or not lng:
+            return jsonify({
+                'success': False,
+                'message': 'Latitude and longitude are required'
+            }), 400
+        
+        # Call Nominatim API
+        url = f"https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lng}&format=json"
+        headers = {'User-Agent': 'GeoVibes/1.0'}
+        
+        response = requests.get(url, headers=headers, timeout=10)
+        result = response.json()
+        
+        address = result.get('display_name', 'Unknown location')
+        
+        return jsonify({
+            'success': True,
+            'address': address,
+            'full_data': result
+        })
+        
+    except requests.exceptions.Timeout:
+        return jsonify({
+            'success': False,
+            'message': 'Geocoding request timeout'
+        }), 500
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 500
+
+
+@app.route('/api/work-locations/<int:user_id>', methods=['GET'])
+def api_get_work_locations(user_id):
+    """
+    GET saved work locations for user.
+    
+    Returns:
+        JSON: {
+            'success': True,
+            'locations': [...]
+        }
+    """
+    try:
+        employee = dm.get_employee_by_id(user_id)
+        if not employee:
+            return jsonify({
+                'success': False,
+                'message': 'User not found'
+            }), 404
+        
+        return jsonify({
+            'success': True,
+            'locations': employee.get('saved_locations', [])
+        })
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 500
+
+
+@app.route('/api/work-locations/<int:user_id>', methods=['POST'])
+def api_save_work_location(user_id):
+    """
+    Save new work location for user.
+    
+    Expected JSON: {
+        'name': str,
+        'latitude': float,
+        'longitude': float,
+        'address': str,
+        'is_favorite': bool (optional)
+    }
+    
+    Returns:
+        JSON: {
+            'success': True,
+            'message': str,
+            'location': dict
+        }
+    """
+    try:
+        location_data = request.get_json()
+        
+        employee = dm.get_employee_by_id(user_id)
+        if not employee:
+            return jsonify({
+                'success': False,
+                'message': 'User not found'
+            }), 404
+        
+        # Add to saved_locations array
+        if 'saved_locations' not in employee:
+            employee['saved_locations'] = []
+        
+        new_location = {
+            'id': len(employee['saved_locations']) + 1,
+            'name': location_data.get('name'),
+            'latitude': location_data.get('latitude'),
+            'longitude': location_data.get('longitude'),
+            'address': location_data.get('address'),
+            'is_favorite': location_data.get('is_favorite', False),
+            'created_at': datetime.now().isoformat()
+        }
+        
+        employee['saved_locations'].append(new_location)
+        
+        # Update employee data
+        data = dm.load_data()
+        for i, emp in enumerate(data):
+            if emp.get('id') == user_id:
+                data[i] = employee
+                break
+        
+        dm.save_data(data)
+        
+        return jsonify({
+            'success': True,
+            'message': 'Location saved',
+            'location': new_location
+        })
+        
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 500
+
+
+# ========================================
+# SOCKETIO EVENT HANDLERS
+# ========================================
+
+@socketio.on('connect', namespace='/sensor')
+def sensor_connect():
+    """Handle client connection"""
+    print('Client connected to sensor stream')
+    emit('connection_response', {'status': 'connected'})
+
+@socketio.on('disconnect', namespace='/sensor')
+def sensor_disconnect():
+    """Handle client disconnection"""
+    print('Client disconnected from sensor stream')
+
+@socketio.on('start_stream', namespace='/sensor')
+def start_sensor_stream():
+    """Start streaming sensor data"""
+    global stream_thread
+    
+    if not sensor_simulator.is_running:
+        sensor_simulator.is_running = True
+        stream_thread = threading.Thread(target=sensor_stream_thread, daemon=True)
+        stream_thread.start()
+        emit('stream_status', {'status': 'started', 'message': 'Sensor streaming started'})
+        print('Sensor stream started')
+    else:
+        emit('stream_status', {'status': 'already_running', 'message': 'Stream already running'})
+
+@socketio.on('stop_stream', namespace='/sensor')
+def stop_sensor_stream():
+    """Stop streaming sensor data"""
+    sensor_simulator.is_running = False
+    emit('stream_status', {'status': 'stopped', 'message': 'Sensor streaming stopped'})
+    print('Sensor stream stopped')
+
+@socketio.on('get_current_reading', namespace='/sensor')
+def get_current_reading():
+    """Get single current reading on demand"""
+    data = sensor_simulator.get_all_readings()
+    emit('sensor_data', data)
+
+
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    # Use SocketIO run instead of app.run
+    socketio.run(app, debug=True, port=5000, allow_unsafe_werkzeug=True)

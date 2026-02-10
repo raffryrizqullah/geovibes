@@ -97,6 +97,87 @@
                         </div>
                     </div>
 
+                    <!-- GPS LOCATION SECTION -->
+                    <div class="question-card" style="background: #E8F6F3; border-left: 4px solid #1ABC9C;">
+                        <h3>📍 Lokasi Kerja Saat Ini</h3>
+                        <p style="font-size: 0.85rem; color: #7F8C8D; margin-bottom: 15px;">
+                            Lokasi akan otomatis terdeteksi menggunakan GPS device Anda.
+                        </p>
+
+                        <!-- GPS Status -->
+                        <div id="gps-status" style="margin-bottom: 15px;">
+                            <button type="button" id="btn-detect-location" class="btn-primary" 
+                                    style="background: #1ABC9C;">
+                                📡 Deteksi Lokasi Otomatis
+                            </button>
+                        </div>
+
+                        <!-- Location Display -->
+                        <div id="location-display" style="display: none; margin-top: 15px;">
+                            <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <strong>Lokasi Terdeteksi:</strong>
+                                    <span id="accuracy-badge" style="padding: 4px 10px; border-radius: 12px; font-size: 0.75rem;"></span>
+                                </div>
+                                
+                                <div style="font-size: 0.9rem; color: #555; margin-bottom: 10px;">
+                                    <div>📍 <span id="display-address">Loading address...</span></div>
+                                    <div style="font-size: 0.75rem; color: #999; margin-top: 5px;">
+                                        Koordinat: <span id="display-coords"></span>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                    <button type="button" onclick="refreshLocation()" 
+                                            style="flex: 1; padding: 8px; background: #3498DB; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                        🔄 Refresh Lokasi
+                                    </button>
+                                    <button type="button" onclick="toggleManualInput()" 
+                                            style="flex: 1; padding: 8px; background: #95A5A6; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                        ✏️ Input Manual
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Hidden inputs untuk menyimpan data -->
+                            <input type="hidden" name="work_latitude" id="work_latitude">
+                            <input type="hidden" name="work_longitude" id="work_longitude">
+                            <input type="hidden" name="work_address" id="work_address">
+                            <input type="hidden" name="work_accuracy" id="work_accuracy">
+                            <input type="hidden" name="work_source" id="work_source" value="gps">
+                        </div>
+
+                        <!-- Manual Input (Hidden by default) -->
+                        <div id="manual-location-input" style="display: none; margin-top: 15px;">
+                            <div style="background: #FFF9E6; padding: 15px; border-radius: 8px; border: 1px solid #F1C40F;">
+                                <h4 style="margin-bottom: 10px;">Input Lokasi Manual</h4>
+                                
+                                <div class="form-group">
+                                    <label>Latitude</label>
+                                    <input type="number" step="any" id="manual_latitude" class="input-field" 
+                                           placeholder="-2.543123">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Longitude</label>
+                                    <input type="number" step="any" id="manual_longitude" class="input-field" 
+                                           placeholder="115.678456">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Nama Lokasi (Opsional)</label>
+                                    <input type="text" id="manual_location_name" class="input-field" 
+                                           placeholder="Contoh: Kantor Lapangan Blok A">
+                                </div>
+
+                                <button type="button" onclick="useManualLocation()" 
+                                        class="btn-primary" style="background: #F39C12; margin-top: 10px;">
+                                    Gunakan Lokasi Ini
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="scale-info">Skala: 1 (Sangat Tidak Setuju) s/d 5 (Sangat Setuju)</div>
 
                     <h4 class="dim-title">1. Kepentingan Kerja (Subjective Importance)</h4>
@@ -275,6 +356,7 @@
         const userRole = "{{ role }}";
     </script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='geolocation.js') }}"></script>
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>

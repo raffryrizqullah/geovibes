@@ -504,3 +504,142 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+// ========================================
+// GPS LOCATION FUNCTIONS
+// ========================================
+
+/**
+ * Detect current GPS location and display it
+ */
+async function detectLocation() {
+    const btn = document.getElementById('btn-detect-location');
+    const statusDiv = document.getElementById('gps-status');
+    const displayDiv = document.getElementById('location-display');
+
+    try {
+        // Show loading
+        btn.disabled = true;
+        btn.innerHTML = 'â³ Mendeteksi lokasi...';
+
+        // Get full location with address
+        const location = await geoService.getFullLocation();
+
+        // Update hidden inputs
+        document.getElementById('work_latitude').value = location.latitude;
+        document.getElementById('work_longitude').value = location.longitude;
+        document.getElementById('work_address').value = location.address;
+        document.getElementById('work_accuracy').value = location.accuracy;
+        document.getElementById('work_source').value = 'gps';
+
+        // Display location info
+        document.getElementById('display-address').textContent = location.address;
+        document.getElementById('display-coords').textContent = 
+            `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`;
+
+        // Update accuracy badge
+        const accuracyInfo = geoService.getAccuracyLabel(location.accuracy);
+        const badge = document.getElementById('accuracy-badge');
+        badge.textContent = `${accuracyInfo.label} (Â±${Math.round(location.accuracy)}m)`;
+        badge.style.backgroundColor = accuracyInfo.color;
+        badge.style.color = 'white';
+
+        // Show location display, hide button
+        statusDiv.style.display = 'none';
+        displayDiv.style.display = 'block';
+
+        showToast('âœ… Lokasi berhasil terdeteksi!', 'success');
+
+    } catch (error) {
+        showToast('âŒ ' + error.message, 'error');
+        btn.disabled = false;
+        btn.innerHTML = 'ðŸ“¡ Coba Deteksi Lagi';
+    }
+}
+
+/**
+ * Refresh GPS location
+ */
+function refreshLocation() {
+    document.getElementById('gps-status').style.display = 'block';
+    document.getElementById('location-display').style.display = 'none';
+    document.getElementById('btn-detect-location').disabled = false;
+    document.getElementById('btn-detect-location').innerHTML = 'ðŸ“¡ Deteksi Lokasi Otomatis';
+    detectLocation();
+}
+
+/**
+ * Toggle manual input section
+ */
+function toggleManualInput() {
+    const manualDiv = document.getElementById('manual-location-input');
+    if (manualDiv.style.display === 'none') {
+        manualDiv.style.display = 'block';
+    } else {
+        manualDiv.style.display = 'none';
+    }
+}
+
+/**
+ * Use manual location input
+ */
+async function useManualLocation() {
+    const lat = parseFloat(document.getElementById('manual_latitude').value);
+    const lng = parseFloat(document.getElementById('manual_longitude').value);
+    const name = document.getElementById('manual_location_name').value;
+
+    if (!lat || !lng) {
+        showToast('âš ï¸ Masukkan koordinat yang valid!', 'warning');
+        return;
+    }
+
+    // Validate coordinate ranges
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        showToast('âš ï¸ Koordinat di luar range yang valid!', 'warning');
+        return;
+    }
+
+    try {
+        // Show loading toast
+        showToast('â³ Mengambil alamat...', 'info');
+
+        // Get address from coordinates
+        const address = await geoService.getAddressFromCoords(lat, lng);
+
+        // Update hidden inputs
+        document.getElementById('work_latitude').value = lat;
+        document.getElementById('work_longitude').value = lng;
+        document.getElementById('work_address').value = name || address;
+        document.getElementById('work_accuracy').value = 0; // Manual = no accuracy
+        document.getElementById('work_source').value = 'manual';
+
+        // Display location info
+        document.getElementById('display-address').textContent = name || address;
+        document.getElementById('display-coords').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+
+        // Update accuracy badge
+        const badge = document.getElementById('accuracy-badge');
+        badge.textContent = 'Input Manual';
+        badge.style.backgroundColor = '#95A5A6';
+        badge.style.color = 'white';
+
+        // Show location display
+        document.getElementById('gps-status').style.display = 'none';
+        document.getElementById('location-display').style.display = 'block';
+        document.getElementById('manual-location-input').style.display = 'none';
+
+        showToast('âœ… Lokasi manual berhasil diset!', 'success');
+
+    } catch (error) {
+        showToast('âŒ Gagal mendapatkan alamat: ' + error.message, 'error');
+    }
+}
+
+/**
+ * Initialize GPS detection button
+ */
+document.addEventListener('DOMContentLoaded', function() {
+    const btnDetectLocation = document.getElementById('btn-detect-location');
+    if (btnDetectLocation) {
+        btnDetectLocation.addEventListener('click', detectLocation);
+    }
+});
