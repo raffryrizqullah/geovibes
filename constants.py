@@ -62,3 +62,12 @@ GRADE_COLORS = {
     'C': '#F1C40F',  # Yellow
     'D': '#E74C3C'   # Red
 }
+
+# Sensor Grade to Score Mapping (1-5 scale for ERKS calculation)
+# A=5 (Ideal), B=4 (Safe), C=3/2 (Warning), D=1 (Danger)
+SENSOR_GRADE_SCORES = {
+    'A': 5.0,
+    'B': 4.0,
+    'C': 2.5,  # Middle between 2 and 3 for Waspada
+    'D': 1.0
+}

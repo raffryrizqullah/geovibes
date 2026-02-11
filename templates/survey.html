@@ -118,21 +118,28 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="posisi">Posisi / Jabatan</label>
                                 <select class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 dark:bg-background-dark dark:text-white rounded-lg py-3" id="posisi" name="role" required>
-                                    <option value="">Pilih Posisi</option>
-                                    <option value="Staff">Staff</option>
-                                    <option value="Supervisor">Supervisor</option>
-                                    <option value="Manager">Manager</option>
-                                    <option value="Director">Director</option>
+                                    <option value="">Pilih Posisi / Jabatan</option>
+                                    <option value="Security">Security</option>
+                                    <option value="Cleaning Service">Cleaning Service</option>
+                                    <option value="Customer Service">Customer Service</option>
+                                    <option value="Lecturer">Lecturer</option>
+                                    <option value="Student Staff">Student Staff</option>
                                 </select>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="lokasi">Lokasi Kerja (Site)</label>
-                                <select class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 dark:bg-background-dark dark:text-white rounded-lg py-3" id="lokasi" name="site" required>
-                                    <option value="">Pilih Lokasi</option>
-                                    <option value="Jakarta HQ">Jakarta HQ</option>
-                                    <option value="Surabaya Branch">Surabaya Branch</option>
-                                    <option value="Site Kalimantan A">Site Kalimantan A</option>
-                                    <option value="Site Sumatera B">Site Sumatera B</option>
+                                <select class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 dark:bg-background-dark dark:text-white rounded-lg py-3" 
+                                    id="lokasi" name="site" required onchange="updateLocationCoordinates(this.value)">
+                                    <option value="">Pilih Lokasi Kerja</option>
+                                    <option value="Department of Electrical Engineering" data-lat="-7.6863852890805875" data-lng="110.4109645074009">Department of Electrical Engineering</option>
+                                    <option value="Faculty of Civil Engineering and Planning" data-lat="-7.68687942818354" data-lng="110.41290200011667">Faculty of Civil Engineering and Planning</option>
+                                    <option value="Department of Pharmacy" data-lat="-7.6875484388986886" data-lng="110.41283220890736">Department of Pharmacy</option>
+                                    <option value="Faculty of Law" data-lat="-7.689049008483809" data-lng="110.41294321925585">Faculty of Law</option>
+                                    <option value="Department of Communication Studies" data-lat="-7.686788869426722" data-lng="110.41380672256287">Department of Communication Studies</option>
+                                    <option value="Faculty of Islamic Studies" data-lat="-7.688061313972613" data-lng="110.41499612236406">Faculty of Islamic Studies</option>
+                                    <option value="Faculty of Mathematics & Natural Sciences" data-lat="-7.68775966310387" data-lng="110.41289437474192">Faculty of Mathematics & Natural Sciences</option>
+                                    <option value="CILACS" data-lat="-7.687308258451476" data-lng="110.41807890193067">CILACS</option>
+                                    <option value="Campus UII Main Library" data-lat="-7.688314396418259" data-lng="110.41534608491534">Campus UII Main Library</option>
                                 </select>
                             </div>
                         </div>
@@ -805,10 +812,55 @@
             }
         }
 
+        // Update coordinates based on selected location
+        function updateLocationCoordinates(locationValue) {
+            if (!locationValue) return;
+            
+            const select = document.getElementById('lokasi');
+            const option = select.options[select.selectedIndex];
+            
+            const lat = option.getAttribute('data-lat');
+            const lng = option.getAttribute('data-lng');
+            
+            if (lat && lng) {
+                // Update display
+                document.getElementById('latitude-display').value = lat;
+                document.getElementById('longitude-display').value = lng;
+                
+                // Update hidden inputs
+                document.getElementById('work_latitude').value = lat;
+                document.getElementById('work_longitude').value = lng;
+                document.getElementById('work_address').value = locationValue;
+                document.getElementById('work_source').value = 'dropdown';
+                
+                // Also update manual inputs if in manual mode
+                document.getElementById('manual-latitude').value = lat;
+                document.getElementById('manual-longitude').value = lng;
+                
+                // Visual feedback
+                const locationCard = document.getElementById('gps-mode').parentElement;
+                locationCard.classList.add('ring-2', 'ring-primary', 'ring-opacity-50');
+                setTimeout(() => {
+                    locationCard.classList.remove('ring-2', 'ring-primary', 'ring-opacity-50');
+                }, 1000);
+            }
+        }
+
         // Form submission
         async function submitForm() {
             const form = document.getElementById('surveyForm');
             const formData = new FormData(form);
+            
+            // Validate coordinates before submit
+            const lat = formData.get('work_latitude');
+            const lng = formData.get('work_longitude');
+            
+            if (!lat || !lng || lat.trim() === '' || lng.trim() === '') {
+                // Use default coordinates if empty
+                formData.set('work_latitude', '-6.2088');
+                formData.set('work_longitude', '106.8456');
+                formData.set('work_source', 'default');
+            }
             
             // Convert FormData to JSON object
             const data = {};
@@ -828,7 +880,12 @@
                 const result = await response.json();
                 
                 if (result.success) {
-                    window.location.href = result.redirect_url;
+                    // Add submitted data to redirect URL as query params
+                    const submittedName = encodeURIComponent(data.name || '');
+                    const submittedRole = encodeURIComponent(data.role || '');
+                    const submittedSite = encodeURIComponent(data.site || '');
+                    const redirectUrl = `${result.redirect_url}?name=${submittedName}&role=${submittedRole}&site=${submittedSite}`;
+                    window.location.href = redirectUrl;
                 } else {
                     alert('Error: ' + result.message);
                 }

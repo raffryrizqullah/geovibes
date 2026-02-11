@@ -9,6 +9,7 @@ from constants import (
     AQI_GRADE_A_MAX, AQI_GRADE_B_MIN, AQI_GRADE_B_MAX,
     AQI_GRADE_C_MIN, AQI_GRADE_C_MAX, AQI_GRADE_D_MIN,
     GRADE_LABELS, GRADE_COLORS,
+    SENSOR_GRADE_SCORES,
     # Legacy thresholds
     NOISE_THRESHOLD_DB,
     TEMP_THRESHOLD_CELSIUS,
@@ -126,29 +127,65 @@ def calculate_pilar_k(d9: float, d10: float, d11: float) -> float:
     return round(pilar_k, 2)
 
 
+def calculate_pilar_s(sensor_grade: str) -> float:
+    """
+    Hitung Pilar S (Sensor/Environment).
+    
+    Mapping Grade to Score:
+    A (Ideal) = 5.0
+    B (Aman) = 4.0
+    C (Waspada) = 2.5
+    D (Bahaya) = 1.0
+    
+    Args:
+        sensor_grade: Grade from sensor ('A', 'B', 'C', 'D')
+    
+    Returns:
+        float: Pilar S value (1-5)
+    """
+    return SENSOR_GRADE_SCORES.get(sensor_grade, 2.5)
+
+
+def calculate_ovr(e: float, r: float, k: float, s: float) -> float:
+    """
+    Hitung OVR (Overall Rating) dari 4 pilar: E, R, K, S.
+    
+    Formula: OVR = (E + R + K + S) / 4
+    
+    Args:
+        e: Pilar Energi (1-5)
+        r: Pilar Resiliensi (1-5)
+        k: Pilar Kepuasan (1-5)
+        s: Pilar Sensor (1-5)
+    
+    Returns:
+        float: OVR value (1-5), rounded to 2 decimals
+    """
+    ovr = (e + r + k + s) / 4
+    return round(ovr, 2)
+
+
 # ========================================
 # PATTERN DETERMINATION
 # ========================================
 
-def determine_pattern(pilar_e: float, pilar_r: float, pilar_k: float) -> dict:
+def determine_pattern(pilar_e: float, pilar_r: float, pilar_k: float, pilar_s: float) -> dict:
     """
-    Tentukan pola ABCD berdasarkan Hard Floor thresholds.
+    Tentukan pola ABCD berdasarkan 4 pilar ERKS (E, R, K, S).
     
-    Thresholds:
-    - E > PILLAR_E_THRESHOLD
-    - R > PILLAR_R_THRESHOLD
-    - K > PILLAR_K_THRESHOLD
+    Threshold: Skor > 3 = Tinggi, Skor <= 3 = Rendah
     
-    Patterns:
-    - A: E Tinggi, R Tinggi, K Tinggi → Optimal (Hijau)
-    - B: E Rendah, R Tinggi, K Tinggi → Stable (Biru)
-    - C: E Tinggi, R Rendah, K Rendah → Warning (Kuning)
-    - D: Lainnya → Critical (Merah)
+    Patterns ERKS:
+    - A: E-Tinggi, R-Tinggi, K-Tinggi, S-Tinggi → Optimal (Hijau)
+    - B: Minimal 3 pilar Tinggi (termasuk R) → Stable (Biru)
+    - C: Campuran (1-2 pilar Tinggi) → Warning (Kuning)
+    - D: 0-1 pilar Tinggi → Critical (Merah)
     
     Args:
-        pilar_e: Pilar Energi value
-        pilar_r: Pilar Resilience value
-        pilar_k: Pilar Kepuasan value
+        pilar_e: Pilar Energi (1-5)
+        pilar_r: Pilar Resilience (1-5)
+        pilar_k: Pilar Kepuasan (1-5)
+        pilar_s: Pilar Sensor (1-5)
     
     Returns:
         dict: {
@@ -157,28 +194,38 @@ def determine_pattern(pilar_e: float, pilar_r: float, pilar_k: float) -> dict:
             'color': hex color
         }
     """
-    high_e = pilar_e > PILLAR_E_THRESHOLD
-    high_r = pilar_r > PILLAR_R_THRESHOLD
-    high_k = pilar_k > PILLAR_K_THRESHOLD
+    THRESHOLD = 3.0
     
-    if high_e and high_r and high_k:
+    high_e = pilar_e > THRESHOLD
+    high_r = pilar_r > THRESHOLD
+    high_k = pilar_k > THRESHOLD
+    high_s = pilar_s > THRESHOLD
+    
+    # Count high pillars
+    high_count = sum([high_e, high_r, high_k, high_s])
+    
+    # Pattern A: All 4 pillars high
+    if high_count == 4:
         return {
             'type': 'A',
             'label': 'Optimal',
             'color': '#2ECC71'
         }
-    elif (not high_e) and high_r and high_k:
+    # Pattern B: 3 pillars high (must include R - Resilience is critical)
+    elif high_count == 3 and high_r:
         return {
             'type': 'B',
             'label': 'Stable',
             'color': '#3498DB'
         }
-    elif high_e and (not high_r) and (not high_k):
+    # Pattern C: 2 pillars high (mixed)
+    elif high_count == 2:
         return {
             'type': 'C',
             'label': 'Warning',
             'color': '#F1C40F'
         }
+    # Pattern D: 0-1 pillar high (mostly low)
     else:
         return {
             'type': 'D',
@@ -438,6 +485,40 @@ def calculate_overall_wellbeing(e: float, r: float, k: float) -> dict:
     }
 
 
+def calculate_overall_wellbeing_from_ovr(ovr: float) -> dict:
+    """
+    Calculate overall well-being score dari OVR (4 pillars: E-R-K-S).
+    
+    Args:
+        ovr: Overall Rating (1-5)
+    
+    Returns:
+        dict: {'score': float, 'percentage': int, 'label': str, 'color': str}
+    """
+    percentage = int((ovr / 5) * 100)
+    
+    # Determine label dan color
+    if ovr >= WELLBEING_EXCELLENT_THRESHOLD:
+        label = 'EXCELLENT'
+        color = '#2ECC71'
+    elif ovr >= WELLBEING_GOOD_THRESHOLD:
+        label = 'GOOD'
+        color = '#3498DB'
+    elif ovr >= WELLBEING_FAIR_THRESHOLD:
+        label = 'FAIR'
+        color = '#F1C40F'
+    else:
+        label = 'POOR'
+        color = '#E74C3C'
+    
+    return {
+        'score': round(ovr, 2),
+        'percentage': percentage,
+        'label': label,
+        'color': color
+    }
+
+
 # ========================================
 # MAIN PROCESSOR
 # ========================================
@@ -478,7 +559,7 @@ def process_employee_data(employee: dict) -> dict:
         'd11': scores.get('d11', 3),
     }
     
-    # Calculate Pillars
+    # Calculate Pillars (E-R-K)
     pilar_e = calculate_pilar_e(
         dimensions['d1'],
         dimensions['d2'],
@@ -499,8 +580,18 @@ def process_employee_data(employee: dict) -> dict:
         dimensions['d11']
     )
     
-    # Determine Pattern
-    pattern = determine_pattern(pilar_e, pilar_r, pilar_k)
+    # Calculate Environmental Sensor Grade
+    sensor_grade_data = calculate_sensor_grade(
+        env.get('temp', 25),
+        env.get('noise', 50),
+        env.get('pollution', 30)
+    )
+    
+    # Calculate Pilar S (Sensor) - 1-5 scale
+    pilar_s = calculate_pilar_s(sensor_grade_data['grade'])
+    
+    # Determine Pattern ERKS (4 pillars)
+    pattern = determine_pattern(pilar_e, pilar_r, pilar_k, pilar_s)
     
     # Calculate Overall Well-being
     wellbeing = calculate_overall_wellbeing(pilar_e, pilar_r, pilar_k)
@@ -510,12 +601,11 @@ def process_employee_data(employee: dict) -> dict:
     env_alerts = assess_environmental_risk(env)
     all_alerts = psych_alerts + env_alerts
     
-    # Calculate Environmental Sensor Grade
-    sensor_grade = calculate_sensor_grade(
-        env.get('temp', 25),
-        env.get('noise', 50),
-        env.get('pollution', 30)
-    )
+    # Calculate OVR (Overall Rating) from 4 pillars: E, R, K, S
+    ovr = calculate_ovr(pilar_e, pilar_r, pilar_k, pilar_s)
+    
+    # Calculate Overall Well-being dengan OVR
+    wellbeing = calculate_overall_wellbeing_from_ovr(ovr)
     
     # Build enriched result
     return {
@@ -528,12 +618,15 @@ def process_employee_data(employee: dict) -> dict:
         'pillars': {
             'E': pilar_e,
             'R': pilar_r,
-            'K': pilar_k
+            'K': pilar_k,
+            'S': pilar_s
         },
+        'ovr': ovr,
         'pattern': pattern,
         'wellbeing': wellbeing,
         'alerts': all_alerts,
         'has_risk': len(all_alerts) > 0,
         'env': env,
-        'sensor_grade': sensor_grade
+        'sensor_grade': sensor_grade_data,
+        'submitted_at': employee.get('submitted_at')  # Timestamp saat submit
     }

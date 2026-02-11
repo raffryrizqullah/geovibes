@@ -249,7 +249,7 @@
             </button>
             <button onclick="switchTab('erk')" id="nav-erk" class="nav-item w-full flex items-center gap-4 px-4 py-3 rounded-lg border border-transparent text-blue-100 hover:bg-white/5 hover:text-white transition-all group text-left">
                 <span class="material-symbols-outlined text-2xl group-hover:text-accent transition-colors">analytics</span>
-                ERK Detail
+                ERKS Detail
             </button>
             <div class="pt-6 mt-6 border-t border-blue-500/30 dark:border-slate-800">
                 <span class="px-4 text-xs font-bold text-blue-300 uppercase tracking-widest">Settings</span>
@@ -403,6 +403,26 @@
                                     <div class="bg-accent h-full rounded-full transition-all duration-1000 ease-out" id="kepuasan-bar" style="width: 0%"></div>
                                 </div>
                             </div>
+
+                            <!-- Sensor (S) - NEW -->
+                            <div class="stat-card bg-surface-light dark:bg-surface-dark rounded-xl p-6 shadow-soft border border-slate-200 dark:border-slate-800 flex flex-col relative overflow-hidden">
+                                <div class="flex items-center gap-4 mb-6">
+                                    <span class="p-3 bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 rounded-lg shadow-sm">
+                                        <span class="material-symbols-outlined">sensors</span>
+                                    </span>
+                                    <h3 class="font-bold text-slate-700 dark:text-slate-300 text-lg">Sensor</h3>
+                                </div>
+                                <div class="flex items-end gap-3 mb-2">
+                                    <span class="text-4xl font-bold text-slate-900 dark:text-white tracking-tight" id="sensor-score">-</span>
+                                    <span class="mb-1.5 px-2 py-0.5 rounded-full bg-orange-100 text-orange-600 text-xs font-bold flex items-center gap-1" id="sensor-badge">
+                                        <span class="material-symbols-outlined text-xs">sensors</span> <span id="sensor-grade-text">-</span>
+                                    </span>
+                                </div>
+                                <p class="text-sm text-slate-500 mb-6">Environment grade (A=5, D=1)</p>
+                                <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-orange-500 h-full rounded-full transition-all duration-1000 ease-out" id="sensor-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -411,13 +431,31 @@
                         <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-soft border border-slate-200 dark:border-slate-800 h-full flex flex-col sticky top-0">
                             <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/20">
                                 <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-3">
-                                    <span class="material-symbols-outlined text-warning text-xl">notifications_active</span>
+                                    <span class="relative flex h-3 w-3">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-warning opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-3 w-3 bg-warning"></span>
+                                    </span>
                                     Recent Signals
+                                    <span id="signal-count" class="hidden bg-critical text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">0</span>
                                 </h3>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="toggleSound()" id="sound-toggle" class="text-slate-400 hover:text-primary transition-colors" title="Toggle sound alerts">
+                                        <span class="material-symbols-outlined text-lg" id="sound-icon">volume_up</span>
+                                    </button>
+                                    <span class="text-[10px] text-slate-400 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-full flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                                        LIVE
+                                    </span>
+                                </div>
                             </div>
-                            <div class="p-4 overflow-y-auto flex-1 space-y-3 custom-scrollbar" id="signals-container">
-                                <div class="text-center py-8 text-slate-500 text-sm">Loading signals...</div>
+                            <div class="p-4 overflow-y-auto flex-1 space-y-3 custom-scrollbar relative" id="signals-container">
+                                <div class="text-center py-8 text-slate-500 text-sm" id="signals-loading">
+                                    <span class="material-symbols-outlined animate-spin text-2xl mb-2">refresh</span>
+                                    <p>Loading signals...</p>
+                                </div>
                             </div>
+                            <!-- Toast Notification Container -->
+                            <div id="toast-container" class="absolute bottom-4 left-4 right-4 space-y-2 pointer-events-none"></div>
                         </div>
                     </div>
                 </div>
@@ -720,7 +758,7 @@
             const titles = {
                 'overview': { title: 'Overview', subtitle: 'Monitoring employee wellness & environment' },
                 'sensor': { title: 'Live Sensor Monitoring', subtitle: 'Real-time environmental data from all sites' },
-                'erk': { title: 'ERK Detail', subtitle: 'Employee wellness scores and analytics' }
+                'erk': { title: 'ERKS Detail', subtitle: 'Employee wellness scores and analytics' }
             };
             
             document.getElementById('page-title').textContent = titles[tabName].title;
@@ -814,18 +852,22 @@
                         <div style="min-width: 200px;">
                             <h3 style="font-weight: bold; margin-bottom: 5px; color: #1e293b;">${emp.name}</h3>
                             <p style="font-size: 12px; color: #64748b; margin-bottom: 5px;">${emp.role || 'Employee'} - ${emp.site || 'Unknown'}</p>
-                            <div style="display: flex; gap: 10px; margin-top: 10px;">
-                                <div style="text-align: center;">
-                                    <div style="font-size: 10px; color: #94a3b8;">Energi</div>
-                                    <div style="font-weight: bold; color: #2563EB;">${Math.round(emp.pillars?.E || 0)}%</div>
+                            <div style="display: flex; gap: 8px; margin-top: 10px;">
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">E</div>
+                                    <div style="font-weight: bold; color: #2563EB; font-size: 12px;">${(emp.pillars?.E || 0).toFixed(1)}</div>
                                 </div>
-                                <div style="text-align: center;">
-                                    <div style="font-size: 10px; color: #94a3b8;">Resiliensi</div>
-                                    <div style="font-weight: bold; color: #9333EA;">${Math.round(emp.pillars?.R || 0)}%</div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">R</div>
+                                    <div style="font-weight: bold; color: #9333EA; font-size: 12px;">${(emp.pillars?.R || 0).toFixed(1)}</div>
                                 </div>
-                                <div style="text-align: center;">
-                                    <div style="font-size: 10px; color: #94a3b8;">Kepuasan</div>
-                                    <div style="font-weight: bold; color: #2ECC71;">${Math.round(emp.pillars?.K || 0)}%</div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">K</div>
+                                    <div style="font-weight: bold; color: #2ECC71; font-size: 12px;">${(emp.pillars?.K || 0).toFixed(1)}</div>
+                                </div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">S</div>
+                                    <div style="font-weight: bold; color: #f97316; font-size: 12px;">${(emp.pillars?.S || 0).toFixed(1)}</div>
                                 </div>
                             </div>
                             <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
@@ -939,18 +981,22 @@
                             <p style="font-size: 11px; color: #64748b; margin-bottom: 10px; display: flex; align-items: center; gap: 4px;">
                                 <span style="font-size: 12px;">📍</span> ${emp.site || 'Unknown Location'}
                             </p>
-                            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-                                <div style="flex: 1; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 6px 4px;">
+                            <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+                                <div style="flex: 1; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 6px 2px;">
                                     <div style="font-size: 9px; color: #64748b; text-transform: uppercase;">E</div>
-                                    <div style="font-weight: bold; font-size: 13px; color: #2563EB;">${Math.round(emp.pillars?.E || 0)}%</div>
+                                    <div style="font-weight: bold; font-size: 12px; color: #2563EB;">${Math.round(emp.pillars?.E || 0)}%</div>
                                 </div>
-                                <div style="flex: 1; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 6px 4px;">
+                                <div style="flex: 1; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 6px 2px;">
                                     <div style="font-size: 9px; color: #64748b; text-transform: uppercase;">R</div>
-                                    <div style="font-weight: bold; font-size: 13px; color: #9333EA;">${Math.round(emp.pillars?.R || 0)}%</div>
+                                    <div style="font-weight: bold; font-size: 12px; color: #9333EA;">${Math.round(emp.pillars?.R || 0)}%</div>
                                 </div>
-                                <div style="flex: 1; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 6px 4px;">
+                                <div style="flex: 1; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 6px 2px;">
                                     <div style="font-size: 9px; color: #64748b; text-transform: uppercase;">K</div>
-                                    <div style="font-weight: bold; font-size: 13px; color: #2ECC71;">${Math.round(emp.pillars?.K || 0)}%</div>
+                                    <div style="font-weight: bold; font-size: 12px; color: #2ECC71;">${Math.round(emp.pillars?.K || 0)}%</div>
+                                </div>
+                                <div style="flex: 1; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 6px 2px;">
+                                    <div style="font-size: 9px; color: #64748b; text-transform: uppercase;">S</div>
+                                    <div style="font-weight: bold; font-size: 12px; color: #f97316;">${Math.round(emp.pillars?.S || 0)}%</div>
                                 </div>
                             </div>
                             <div style="text-align: center;">
@@ -1167,65 +1213,271 @@
                 const avgE = data.employees.reduce((sum, emp) => sum + (emp.pillars?.E || 0), 0) / data.employees.length;
                 const avgR = data.employees.reduce((sum, emp) => sum + (emp.pillars?.R || 0), 0) / data.employees.length;
                 const avgK = data.employees.reduce((sum, emp) => sum + (emp.pillars?.K || 0), 0) / data.employees.length;
+                const avgS = data.employees.reduce((sum, emp) => sum + (emp.pillars?.S || 0), 0) / data.employees.length;
                 
                 // Display score (1-5 scale)
                 document.getElementById('energi-score').textContent = avgE.toFixed(1);
                 document.getElementById('resiliensi-score').textContent = avgR.toFixed(1);
                 document.getElementById('kepuasan-score').textContent = avgK.toFixed(1);
+                document.getElementById('sensor-score').textContent = avgS.toFixed(1);
                 
                 // Convert to percentage for bar (1-5 → 0-100%)
                 const barE = ((avgE - 1) / 4) * 100;
                 const barR = ((avgR - 1) / 4) * 100;
                 const barK = ((avgK - 1) / 4) * 100;
+                const barS = ((avgS - 1) / 4) * 100;
                 
                 document.getElementById('energi-bar').style.width = barE + '%';
                 document.getElementById('resiliensi-bar').style.width = barR + '%';
                 document.getElementById('kepuasan-bar').style.width = barK + '%';
+                document.getElementById('sensor-bar').style.width = barS + '%';
+                
+                // Update sensor grade badge
+                let sensorGradeLabel = 'C';
+                if (avgS >= 4.5) sensorGradeLabel = 'A';
+                else if (avgS >= 3.5) sensorGradeLabel = 'B';
+                else if (avgS >= 2.0) sensorGradeLabel = 'C';
+                else sensorGradeLabel = 'D';
+                
+                const gradeLabels = { 'A': 'Ideal', 'B': 'Aman', 'C': 'Waspada', 'D': 'Bahaya' };
+                const gradeColors = { 'A': 'bg-green-100 text-green-800', 'B': 'bg-blue-100 text-blue-800', 'C': 'bg-yellow-100 text-yellow-800', 'D': 'bg-red-100 text-red-800' };
+                
+                document.getElementById('sensor-grade-text').textContent = gradeLabels[sensorGradeLabel];
+                document.getElementById('sensor-badge').className = `mb-1.5 px-2 py-0.5 rounded-full text-xs font-bold flex items-center gap-1 ${gradeColors[sensorGradeLabel]}`;
                 
                 // Calculate and display average sensor grade from all employees
                 calculateAndDisplayAverageGrade(data.employees);
             }
         }
 
+        // Signal Management
+        let previousSignalIds = new Set();
+        let soundEnabled = true;
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.textContent = soundEnabled ? 'volume_up' : 'volume_off';
+            icon.parentElement.classList.toggle('text-slate-400', !soundEnabled);
+            icon.parentElement.classList.toggle('text-primary', soundEnabled);
+        }
+        
+        function playAlertSound(type) {
+            if (!soundEnabled) return;
+            
+            // Create audio context for beep sound
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (type === 'critical') {
+                    // Urgent beep pattern
+                    oscillator.frequency.value = 800;
+                    gainNode.gain.value = 0.3;
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.2);
+                    
+                    // Second beep
+                    setTimeout(() => {
+                        const osc2 = audioContext.createOscillator();
+                        const gain2 = audioContext.createGain();
+                        osc2.connect(gain2);
+                        gain2.connect(audioContext.destination);
+                        osc2.frequency.value = 800;
+                        gain2.gain.value = 0.3;
+                        osc2.start();
+                        osc2.stop(audioContext.currentTime + 0.2);
+                    }, 250);
+                } else if (type === 'warning') {
+                    // Softer warning beep
+                    oscillator.frequency.value = 500;
+                    gainNode.gain.value = 0.2;
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.15);
+                }
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+        
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            // Colors aligned with signal cards
+            const styles = {
+                critical: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800',
+                warning: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-800',
+                info: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800',
+                success: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800'
+            };
+            
+            const iconColors = {
+                critical: 'text-red-500',
+                warning: 'text-orange-500',
+                info: 'text-blue-500',
+                success: 'text-green-500'
+            };
+            
+            const icons = {
+                critical: 'error',
+                warning: 'warning',
+                info: 'info',
+                success: 'check_circle'
+            };
+            
+            toast.className = `${styles[type]} border px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 transform translate-y-10 opacity-0 transition-all duration-300 pointer-events-auto`;
+            toast.innerHTML = `
+                <span class="material-symbols-outlined text-sm ${iconColors[type]}">${icons[type]}</span>
+                <span class="text-sm font-medium">${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Animate in
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            });
+            
+            // Remove after 4 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+        
+        function getRelativeTime(timestamp) {
+            if (!timestamp) return 'Just now';
+            
+            const now = new Date();
+            const past = new Date(timestamp);
+            const diffMs = now - past;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            return `${diffDays}d ago`;
+        }
+        
         function updateSignals(employees) {
             const container = document.getElementById('signals-container');
+            const loadingEl = document.getElementById('signals-loading');
+            const countEl = document.getElementById('signal-count');
+            
+            if (loadingEl) loadingEl.remove();
             
             if (!employees || employees.length === 0) {
                 container.innerHTML = '<div class="text-center py-4 text-slate-500 text-sm">No signals</div>';
+                countEl.classList.add('hidden');
                 return;
             }
+            
+            // Get current signal IDs
+            const currentSignalIds = new Set();
             
             // Generate signals from employees with critical/warning status
             const criticalEmps = employees.filter(emp => emp.pattern?.type === 'D');
             const warningEmps = employees.filter(emp => emp.pattern?.type === 'C');
             
+            // Check for new signals
+            criticalEmps.forEach(emp => {
+                const signalId = `critical-${emp.id}`;
+                currentSignalIds.add(signalId);
+                if (!previousSignalIds.has(signalId)) {
+                    // New critical signal!
+                    playAlertSound('critical');
+                    showToast(`Critical: ${emp.name} needs attention!`, 'critical');
+                }
+            });
+            
+            warningEmps.forEach(emp => {
+                const signalId = `warning-${emp.id}`;
+                currentSignalIds.add(signalId);
+                if (!previousSignalIds.has(signalId)) {
+                    // New warning signal
+                    playAlertSound('warning');
+                    showToast(`Warning: ${emp.name} showing stress`, 'warning');
+                }
+            });
+            
+            // Update previous IDs
+            previousSignalIds = currentSignalIds;
+            
+            // Update count badge
+            const totalSignals = criticalEmps.length + warningEmps.length;
+            if (totalSignals > 0) {
+                countEl.textContent = totalSignals;
+                countEl.classList.remove('hidden');
+            } else {
+                countEl.classList.add('hidden');
+            }
+            
             let signalsHTML = '';
             
-            criticalEmps.slice(0, 3).forEach(emp => {
+            // Critical signals
+            criticalEmps.slice(0, 5).forEach((emp, index) => {
+                const isNew = !previousSignalIds.has(`critical-${emp.id}`);
+                const pulseClass = isNew ? 'animate-pulse' : '';
+                const timestamp = emp.submitted_at || new Date().toISOString();
+                
                 signalsHTML += `
-                    <div class="p-4 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative overflow-hidden">
-                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-critical rounded-l-xl"></div>
-                        <div class="flex justify-between items-start mb-1">
-                            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Critical Wellness</h4>
-                            <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">Now</span>
+                    <div class="signal-card ${pulseClass} p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative overflow-hidden group" data-signal-id="critical-${emp.id}">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                                <h4 class="text-xs font-semibold text-red-600 dark:text-red-400 uppercase tracking-wide">Critical</h4>
+                            </div>
+                            <span class="text-[10px] font-medium text-slate-400 bg-slate-50 dark:bg-slate-800 px-2 py-1 rounded-full signal-time" data-timestamp="${timestamp}">
+                                ${getRelativeTime(timestamp)}
+                            </span>
                         </div>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                            <strong>${emp.name}</strong> at ${emp.site} needs immediate attention.
+                        <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed mb-1">
+                            <strong>${emp.name}</strong> 
+                            <span class="text-slate-500 font-normal">· ${emp.role}</span>
                         </p>
+                        <p class="text-[11px] text-slate-500 flex items-center gap-1 mb-2">
+                            <span class="material-symbols-outlined text-[13px]">location_on</span>
+                            ${emp.site}
+                        </p>
+                        <div class="flex gap-2">
+                            <span class="text-[10px] text-red-600 bg-red-50 dark:bg-red-900/30 px-2 py-0.5 rounded">E ${emp.pillars?.E?.toFixed(1) || '-'}</span>
+                            <span class="text-[10px] text-red-600 bg-red-50 dark:bg-red-900/30 px-2 py-0.5 rounded">S ${emp.pillars?.S?.toFixed(1) || '-'}</span>
+                        </div>
                     </div>
                 `;
             });
             
-            warningEmps.slice(0, 2).forEach(emp => {
+            // Warning signals
+            warningEmps.slice(0, 3).forEach((emp, index) => {
+                const isNew = !previousSignalIds.has(`warning-${emp.id}`);
+                const pulseClass = isNew ? 'animate-pulse' : '';
+                const timestamp = emp.submitted_at || new Date().toISOString();
+                
                 signalsHTML += `
-                    <div class="p-4 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative overflow-hidden">
-                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-warning rounded-l-xl"></div>
-                        <div class="flex justify-between items-start mb-1">
-                            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Warning</h4>
-                            <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">Recent</span>
+                    <div class="signal-card ${pulseClass} p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative overflow-hidden group" data-signal-id="warning-${emp.id}">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
+                                <h4 class="text-xs font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-wide">Warning</h4>
+                            </div>
+                            <span class="text-[10px] font-medium text-slate-400 bg-slate-50 dark:bg-slate-800 px-2 py-1 rounded-full signal-time" data-timestamp="${timestamp}">
+                                ${getRelativeTime(timestamp)}
+                            </span>
                         </div>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                            <strong>${emp.name}</strong> showing signs of stress.
+                        <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed mb-1">
+                            <strong>${emp.name}</strong>
+                            <span class="text-slate-500 font-normal">· ${emp.role}</span>
+                        </p>
+                        <p class="text-[11px] text-slate-500 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[13px]">location_on</span>
+                            ${emp.site}
                         </p>
                     </div>
                 `;
@@ -1233,17 +1485,31 @@
             
             if (signalsHTML === '') {
                 signalsHTML = `
-                    <div class="p-4 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl shadow-sm text-center">
-                        <div class="flex items-center justify-center gap-2 text-accent">
-                            <span class="material-symbols-outlined">check_circle</span>
-                            <span class="text-sm font-medium">All systems normal</span>
+                    <div class="p-6 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-center">
+                        <div class="flex items-center justify-center gap-2 text-slate-400 dark:text-slate-500 mb-2">
+                            <span class="material-symbols-outlined text-2xl">check_circle</span>
                         </div>
+                        <p class="text-sm font-medium text-slate-600 dark:text-slate-400">All Systems Normal</p>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">No alerts at this time</p>
                     </div>
                 `;
+                
+                // Show success toast if previously had signals
+                if (previousSignalIds.size > 0) {
+                    showToast('All systems back to normal', 'success');
+                }
             }
             
             container.innerHTML = signalsHTML;
         }
+        
+        // Update relative times every minute
+        setInterval(() => {
+            document.querySelectorAll('.signal-time').forEach(el => {
+                const timestamp = el.getAttribute('data-timestamp');
+                el.textContent = getRelativeTime(timestamp);
+            });
+        }, 60000);
 
         // ========================================
         // SENSOR TAB - WebSocket
@@ -1527,6 +1793,28 @@
             addSensorAlert(data);
             updateChart(data);
         });
+        
+        // Handle new employee submission - trigger signal update
+        socket.on('new_employee_submission', function(data) {
+            console.log('New employee submission:', data);
+            
+            // Show toast notification
+            const emp = data.employee;
+            const patternType = emp.pattern?.type;
+            
+            if (patternType === 'D') {
+                playAlertSound('critical');
+                showToast(`New Critical: ${emp.name} at ${emp.site}`, 'critical');
+            } else if (patternType === 'C') {
+                playAlertSound('warning');
+                showToast(`New Warning: ${emp.name} at ${emp.site}`, 'warning');
+            } else {
+                showToast(`New submission: ${emp.name}`, 'success');
+            }
+            
+            // Refresh dashboard data
+            loadDashboardData();
+        });
 
         // ========================================
         // ERK TAB - Employee Data
@@ -1558,7 +1846,7 @@
             document.getElementById('erk-attention').textContent = (summary.critical || 0) + (summary.warning || 0);
             
             if (employees.length > 0) {
-                const avgScore = employees.reduce((sum, emp) => sum + (emp.pillars?.overall || 0), 0) / employees.length;
+                const avgScore = employees.reduce((sum, emp) => sum + (emp.ovr || 0), 0) / employees.length;
                 document.getElementById('erk-avg').textContent = avgScore.toFixed(1);
             } else {
                 document.getElementById('erk-avg').textContent = '0.0';
@@ -1595,15 +1883,16 @@
             const status = emp.pattern?.type || 'B';
             
             const statusConfig = {
-                'A': { color: 'bg-optimal', text: 'text-optimal', label: 'Optimal', badge: 'bg-primary text-white' },
-                'B': { color: 'bg-stable', text: 'text-stable', label: 'Stable', badge: 'bg-blue-500 text-white' },
-                'C': { color: 'bg-warning', text: 'text-warning', label: 'Warning', badge: 'bg-orange-500 text-white' },
-                'D': { color: 'bg-critical', text: 'text-critical', label: 'Critical', badge: 'bg-red-500 text-white' }
+                'A': { color: 'bg-green-500', text: 'text-green-600', label: 'Optimal', badge: 'bg-green-500 text-white' },
+                'B': { color: 'bg-blue-500', text: 'text-blue-600', label: 'Stable', badge: 'bg-blue-500 text-white' },
+                'C': { color: 'bg-yellow-500', text: 'text-yellow-600', label: 'Warning', badge: 'bg-orange-500 text-white' },
+                'D': { color: 'bg-red-500', text: 'text-red-600', label: 'Critical', badge: 'bg-red-500 text-white' }
             };
             
             const config = statusConfig[status] || statusConfig['B'];
-            const pillars = emp.pillars || { E: 0, R: 0, K: 0, overall: 0 };
-            const rating = Math.round(pillars.overall / 20);
+            const pillars = emp.pillars || { E: 0, R: 0, K: 0, S: 0 };
+            const ovr = emp.ovr || 0;
+            const rating = Math.round(ovr / 20);
             let stars = '';
             for (let i = 1; i <= 5; i++) {
                 stars += i <= rating ? 
@@ -1623,7 +1912,7 @@
                         </div>
                         <div class="flex items-center gap-3 flex-shrink-0 ml-2">
                             <div class="flex flex-col items-end">
-                                <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-0.5">Wellness</span>
+                                <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-0.5">ERKS</span>
                                 <div class="flex items-center gap-1">
                                     <span class="w-2 h-2 rounded-full ${config.color} ${status === 'D' ? 'animate-pulse' : ''}"></span>
                                     <span class="text-xs font-bold ${config.text}">${config.label}</span>
@@ -1642,17 +1931,17 @@
                             </div>
                             <div class="flex items-center gap-0.5">${stars}</div>
                         </div>
-                        <!-- Pillars - Horizontal Layout -->
-                        <div class="grid grid-cols-3 gap-2">
+                        <!-- Pillars - Horizontal Layout (ERKS) -->
+                        <div class="grid grid-cols-4 gap-2">
                             <div class="flex flex-col items-center">
                                 <h4 class="text-[10px] font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-0.5">
                                     <span class="material-symbols-outlined text-primary text-sm">bolt</span> E
                                 </h4>
-                                <div class="w-16 h-16 relative">
+                                <div class="w-14 h-14 relative">
                                     <svg class="circular-chart text-primary w-full h-full" viewBox="0 0 36 36">
                                         <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
-                                        <path class="circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke="#2563EB" stroke-dasharray="${pillars.E}, 100"></path>
-                                        <text class="percentage" x="18" y="20.35" style="font-size: 0.6rem; font-weight: 600;">${Math.round(pillars.E)}%</text>
+                                        <path class="circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke="#2563EB" stroke-dasharray="${(pillars.E / 5) * 100}, 100"></path>
+                                        <text class="percentage" x="18" y="20.35" style="font-size: 0.5rem; font-weight: 600;">${pillars.E.toFixed(1)}</text>
                                     </svg>
                                 </div>
                             </div>
@@ -1660,11 +1949,11 @@
                                 <h4 class="text-[10px] font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-0.5">
                                     <span class="material-symbols-outlined text-purple-600 text-sm">psychology</span> R
                                 </h4>
-                                <div class="w-16 h-16 relative">
+                                <div class="w-14 h-14 relative">
                                     <svg class="circular-chart text-purple-600 w-full h-full" viewBox="0 0 36 36">
                                         <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
-                                        <path class="circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke="#9333EA" stroke-dasharray="${pillars.R}, 100"></path>
-                                        <text class="percentage" x="18" y="20.35" style="font-size: 0.6rem; font-weight: 600;">${Math.round(pillars.R)}%</text>
+                                        <path class="circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke="#9333EA" stroke-dasharray="${(pillars.R / 5) * 100}, 100"></path>
+                                        <text class="percentage" x="18" y="20.35" style="font-size: 0.5rem; font-weight: 600;">${pillars.R.toFixed(1)}</text>
                                     </svg>
                                 </div>
                             </div>
@@ -1672,11 +1961,23 @@
                                 <h4 class="text-[10px] font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-0.5">
                                     <span class="material-symbols-outlined text-accent text-sm">sentiment_satisfied_alt</span> K
                                 </h4>
-                                <div class="w-16 h-16 relative">
+                                <div class="w-14 h-14 relative">
                                     <svg class="circular-chart text-accent w-full h-full" viewBox="0 0 36 36">
                                         <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
-                                        <path class="circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke="#2ECC71" stroke-dasharray="${pillars.K}, 100"></path>
-                                        <text class="percentage" x="18" y="20.35" style="font-size: 0.6rem; font-weight: 600;">${Math.round(pillars.K)}%</text>
+                                        <path class="circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke="#2ECC71" stroke-dasharray="${(pillars.K / 5) * 100}, 100"></path>
+                                        <text class="percentage" x="18" y="20.35" style="font-size: 0.5rem; font-weight: 600;">${pillars.K.toFixed(1)}</text>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <h4 class="text-[10px] font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-0.5">
+                                    <span class="material-symbols-outlined text-orange-500 text-sm">sensors</span> S
+                                </h4>
+                                <div class="w-14 h-14 relative">
+                                    <svg class="circular-chart text-orange-500 w-full h-full" viewBox="0 0 36 36">
+                                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                                        <path class="circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke="#f97316" stroke-dasharray="${(pillars.S / 5) * 100}, 100"></path>
+                                        <text class="percentage" x="18" y="20.35" style="font-size: 0.5rem; font-weight: 600;">${pillars.S.toFixed(1)}</text>
                                     </svg>
                                 </div>
                             </div>

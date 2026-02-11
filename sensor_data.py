@@ -51,7 +51,7 @@ class SensorSimulator:
         self.aqi_current += change
 
         # Jaga agar AQI dalam rentang 20-100 (realistis untuk indoor office)
-        self.aqi_current = max(20, min(120, self.aqi_current))
+        self.aqi_current = max(40, min(120, self.aqi_current))
         
         return self.aqi_current
 
