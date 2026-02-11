@@ -1,3 +1,16 @@
+from constants import (
+    NOISE_THRESHOLD_DB,
+    TEMP_THRESHOLD_CELSIUS,
+    POLLUTION_THRESHOLD_AQI,
+    PILLAR_E_THRESHOLD,
+    PILLAR_R_THRESHOLD,
+    PILLAR_K_THRESHOLD,
+    PILLAR_R_URGENT_THRESHOLD,
+    WELLBEING_EXCELLENT_THRESHOLD,
+    WELLBEING_GOOD_THRESHOLD,
+    WELLBEING_FAIR_THRESHOLD
+)
+
 # ========================================
 # HELPER FUNCTIONS
 # ========================================
@@ -109,9 +122,9 @@ def determine_pattern(pilar_e: float, pilar_r: float, pilar_k: float) -> dict:
     Tentukan pola ABCD berdasarkan Hard Floor thresholds.
     
     Thresholds:
-    - E > 2.5
-    - R > 3.0
-    - K > 2.5
+    - E > PILLAR_E_THRESHOLD
+    - R > PILLAR_R_THRESHOLD
+    - K > PILLAR_K_THRESHOLD
     
     Patterns:
     - A: E Tinggi, R Tinggi, K Tinggi → Optimal (Hijau)
@@ -131,9 +144,9 @@ def determine_pattern(pilar_e: float, pilar_r: float, pilar_k: float) -> dict:
             'color': hex color
         }
     """
-    high_e = pilar_e > 2.5
-    high_r = pilar_r > 3.0
-    high_k = pilar_k > 2.5
+    high_e = pilar_e > PILLAR_E_THRESHOLD
+    high_r = pilar_r > PILLAR_R_THRESHOLD
+    high_k = pilar_k > PILLAR_K_THRESHOLD
     
     if high_e and high_r and high_k:
         return {
@@ -170,10 +183,10 @@ def check_hard_floor(pilar_e: float, pilar_r: float, pilar_k: float) -> list:
     Check hard floor thresholds untuk psychological alerts.
     
     Rules:
-    - R ≤ 2.0 → URGENT
-    - R ≤ 3.0 → WARNING
-    - E ≤ 2.5 → WARNING
-    - K ≤ 2.5 → WARNING
+    - R ≤ PILLAR_R_URGENT_THRESHOLD → URGENT
+    - R ≤ PILLAR_R_THRESHOLD → WARNING
+    - E ≤ PILLAR_E_THRESHOLD → WARNING
+    - K ≤ PILLAR_K_THRESHOLD → WARNING
     
     Args:
         pilar_e: Pilar Energi
@@ -186,14 +199,14 @@ def check_hard_floor(pilar_e: float, pilar_r: float, pilar_k: float) -> list:
     alerts = []
     
     # Critical threshold for R
-    if pilar_r <= 2.0:
+    if pilar_r <= PILLAR_R_URGENT_THRESHOLD:
         alerts.append({
             'type': 'urgent',
             'pilar': 'R',
             'value': pilar_r,
             'message': f'CRITICAL: Low Resilience (R={pilar_r}) - Burnout Risk'
         })
-    elif pilar_r <= 3.0:
+    elif pilar_r <= PILLAR_R_THRESHOLD:
         alerts.append({
             'type': 'warning',
             'pilar': 'R',
@@ -202,7 +215,7 @@ def check_hard_floor(pilar_e: float, pilar_r: float, pilar_k: float) -> list:
         })
     
     # Warning threshold for E
-    if pilar_e <= 2.5:
+    if pilar_e <= PILLAR_E_THRESHOLD:
         alerts.append({
             'type': 'warning',
             'pilar': 'E',
@@ -211,7 +224,7 @@ def check_hard_floor(pilar_e: float, pilar_r: float, pilar_k: float) -> list:
         })
     
     # Warning threshold for K
-    if pilar_k <= 2.5:
+    if pilar_k <= PILLAR_K_THRESHOLD:
         alerts.append({
             'type': 'warning',
             'pilar': 'K',
@@ -227,9 +240,9 @@ def assess_environmental_risk(env_data: dict) -> list:
     Assess risiko lingkungan dari sensor data.
     
     Thresholds:
-    - Noise > 85 dB → Warning
-    - Temperature > 38°C → Warning
-    - Pollution > 100 AQI → Warning
+    - Noise > NOISE_THRESHOLD_DB dB → Warning
+    - Temperature > TEMP_THRESHOLD_CELSIUS°C → Warning
+    - Pollution > POLLUTION_THRESHOLD_AQI AQI → Warning
     
     Args:
         env_data: Dict with 'noise', 'temp', 'pollution'
@@ -239,7 +252,7 @@ def assess_environmental_risk(env_data: dict) -> list:
     """
     alerts = []
     
-    if env_data.get('noise', 0) > 85:
+    if env_data.get('noise', 0) > NOISE_THRESHOLD_DB:
         alerts.append({
             'type': 'environmental',
             'category': 'noise',
@@ -247,7 +260,7 @@ def assess_environmental_risk(env_data: dict) -> list:
             'message': f"High Noise Level ({env_data['noise']} dB)"
         })
     
-    if env_data.get('temp', 0) > 38:
+    if env_data.get('temp', 0) > TEMP_THRESHOLD_CELSIUS:
         alerts.append({
             'type': 'environmental',
             'category': 'temperature',
@@ -255,7 +268,7 @@ def assess_environmental_risk(env_data: dict) -> list:
             'message': f"Heat Stress Risk ({env_data['temp']}°C)"
         })
     
-    if env_data.get('pollution', 0) > 100:
+    if env_data.get('pollution', 0) > POLLUTION_THRESHOLD_AQI:
         alerts.append({
             'type': 'environmental',
             'category': 'pollution',
@@ -283,13 +296,13 @@ def calculate_overall_wellbeing(e: float, r: float, k: float) -> dict:
     percentage = int((avg_score / 5) * 100)
     
     # Determine label dan color
-    if avg_score >= 4.0:
+    if avg_score >= WELLBEING_EXCELLENT_THRESHOLD:
         label = 'EXCELLENT'
         color = '#2ECC71'
-    elif avg_score >= 3.5:
+    elif avg_score >= WELLBEING_GOOD_THRESHOLD:
         label = 'GOOD'
         color = '#3498DB'
-    elif avg_score >= 2.5:
+    elif avg_score >= WELLBEING_FAIR_THRESHOLD:
         label = 'FAIR'
         color = '#F1C40F'
     else:
