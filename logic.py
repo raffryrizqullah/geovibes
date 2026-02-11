@@ -204,6 +204,9 @@ def determine_pattern(pilar_e: float, pilar_r: float, pilar_k: float, pilar_s: f
     # Count high pillars
     high_count = sum([high_e, high_r, high_k, high_s])
     
+    # Pattern Colors aligned with Orange-Yellow Palette
+    # A=Optimal (Green), B=Stable (Blue), C=Warning (Deep Saffron), D=Critical (Red)
+    
     # Pattern A: All 4 pillars high
     if high_count == 4:
         return {
@@ -223,7 +226,7 @@ def determine_pattern(pilar_e: float, pilar_r: float, pilar_k: float, pilar_s: f
         return {
             'type': 'C',
             'label': 'Warning',
-            'color': '#F1C40F'
+            'color': '#ff9500'  # Deep Saffron from palette
         }
     # Pattern D: 0-1 pillar high (mostly low)
     else:
@@ -497,7 +500,7 @@ def calculate_overall_wellbeing_from_ovr(ovr: float) -> dict:
     """
     percentage = int((ovr / 5) * 100)
     
-    # Determine label dan color
+    # Determine label dan color - aligned with Orange-Yellow Palette
     if ovr >= WELLBEING_EXCELLENT_THRESHOLD:
         label = 'EXCELLENT'
         color = '#2ECC71'
@@ -506,7 +509,7 @@ def calculate_overall_wellbeing_from_ovr(ovr: float) -> dict:
         color = '#3498DB'
     elif ovr >= WELLBEING_FAIR_THRESHOLD:
         label = 'FAIR'
-        color = '#F1C40F'
+        color = '#ff9500'  # Deep Saffron from palette
     else:
         label = 'POOR'
         color = '#E74C3C'

@@ -9,17 +9,26 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
     <script>
+        // Orange-Yellow Palette: 60-30-10 Rule
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        "primary": "#13ec5b",
-                        "primary-dark": "#0fb946",
+                        // Primary Brand Colors (30%)
+                        "primary": "#ff8800",          // Dark Orange
+                        "primary-dark": "#ff7b00",     // Harvest Orange
+                        "primary-light": "#ffb700",    // Amber Flame
+                        
+                        // Accent Colors (10%)
+                        "accent": "#ffea00",           // Sunbeam Yellow
+                        "accent-warm": "#ffc300",      // School Bus Yellow
+                        
+                        // Neutral Base (60%)
                         "background-light": "#f6f8f6",
-                        "background-dark": "#102216",
+                        "background-dark": "#0F172A",
                         "surface-light": "#ffffff",
-                        "surface-dark": "#1a3322",
+                        "surface-dark": "#1E293B",
                     },
                     fontFamily: {
                         "display": ["Inter", "sans-serif"]

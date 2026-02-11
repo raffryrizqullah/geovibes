@@ -12,24 +12,36 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
     <script>
+        // Orange-Yellow Palette: 60-30-10 Rule
+        // 60% Neutral (slate), 30% Primary (orange), 10% Accent (yellow)
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        "primary": "#2563EB",
-                        "primary-light": "#3B82F6",
-                        "primary-dark": "#1D4ED8",
+                        // Primary Brand Colors (30%)
+                        "primary": "#ff8800",          // Dark Orange
+                        "primary-light": "#ffb700",    // Amber Flame
+                        "primary-dark": "#ff7b00",     // Harvest Orange
+                        "primary-muted": "#ffa200",    // Amber Glow
+                        
+                        // Accent Colors (10%)
+                        "accent": "#ffea00",           // Sunbeam Yellow
+                        "accent-light": "#ffdd00",     // Bright Gold
+                        "accent-warm": "#ffc300",      // School Bus Yellow
+                        
+                        // Neutral Base (60%)
                         "secondary": "#F1F5F9",
-                        "accent": "#2ECC71",
                         "background-light": "#F8FAFC",
                         "background-dark": "#0F172A",
                         "surface-light": "#FFFFFF",
                         "surface-dark": "#1E293B",
-                        "optimal": "#2ECC71",
-                        "stable": "#3498DB",
-                        "warning": "#F1C40F",
-                        "critical": "#E74C3C",
+                        
+                        // Status Colors (retained)
+                        "optimal": "#2ECC71",          // Green
+                        "stable": "#3498DB",           // Blue
+                        "warning": "#ff9500",          // Deep Saffron (from palette)
+                        "critical": "#E74C3C",         // Red
                     },
                     fontFamily: {
                         "display": ["Inter", "sans-serif"]

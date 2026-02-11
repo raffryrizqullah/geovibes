@@ -56,11 +56,13 @@ GRADE_LABELS = {
     'D': 'Bahaya'
 }
 
+# Grade Colors aligned with Orange-Yellow Palette
+# A=Optimal (Green), B=Stable (Blue), C=Warning (Orange), D=Critical (Red)
 GRADE_COLORS = {
-    'A': '#2ECC71',  # Green
-    'B': '#3498DB',  # Blue
-    'C': '#F1C40F',  # Yellow
-    'D': '#E74C3C'   # Red
+    'A': '#2ECC71',   # Optimal - Green (unchanged)
+    'B': '#3498DB',   # Stable - Blue (unchanged)
+    'C': '#ff9500',   # Warning - Deep Saffron (from palette)
+    'D': '#E74C3C'    # Critical - Red (unchanged)
 }
 
 # Sensor Grade to Score Mapping (1-5 scale for ERKS calculation)

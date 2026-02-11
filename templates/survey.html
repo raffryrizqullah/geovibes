@@ -9,17 +9,32 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
     <script>
+        // Orange-Yellow Palette: 60-30-10 Rule
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        "primary": "#13ec5b",
-                        "primary-dark": "#0fb946",
+                        // Primary Brand Colors (30%)
+                        "primary": "#ff8800",          // Dark Orange
+                        "primary-dark": "#ff7b00",     // Harvest Orange
+                        "primary-light": "#ffb700",    // Amber Flame
+                        
+                        // Accent Colors (10%)
+                        "accent": "#ffea00",           // Sunbeam Yellow
+                        "accent-warm": "#ffc300",      // School Bus Yellow
+                        
+                        // Neutral Base (60%)
                         "background-light": "#f6f8f6",
-                        "background-dark": "#102216",
+                        "background-dark": "#0F172A",
                         "surface-light": "#ffffff",
-                        "surface-dark": "#1a3322",
+                        "surface-dark": "#1E293B",
+                        
+                        // Status Colors
+                        "optimal": "#2ECC71",
+                        "stable": "#3498DB",
+                        "warning": "#ff9500",
+                        "critical": "#E74C3C",
                     },
                     fontFamily: {
                         "display": ["Inter", "sans-serif"]
@@ -43,12 +58,12 @@
             background-color: #334155;
         }
         .likert-radio:checked {
-            background-color: #13ec5b;
-            border-color: #13ec5b;
+            background-color: #ff8800;
+            border-color: #ff8800;
             background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
         }
         .likert-radio:focus {
-            ring-color: #13ec5b;
+            ring-color: #ff8800;
         }
     </style>
 </head>
