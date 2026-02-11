@@ -1,8 +1,17 @@
 import json
 import os
+import pickle
+import threading
 from typing import List, Dict, Optional, Tuple
 
 DATA_FILE = 'data.json'
+
+# ========================================
+# CACHE CONFIGURATION
+# ========================================
+_cache_lock = threading.Lock()
+_data_cache_pickle = None
+_last_mtime = 0
 
 # ========================================
 # FILE OPERATIONS
@@ -10,29 +19,44 @@ DATA_FILE = 'data.json'
 
 def load_data() -> List[Dict]:
     """
-    Load data dari JSON file.
+    Load data dari JSON file dengan caching.
     
     Returns:
         List[Dict]: Array of employee data
         Returns [] jika file tidak ada
     """
-    if not os.path.exists(DATA_FILE):
-        return []
-    
-    try:
-        with open(DATA_FILE, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    except json.JSONDecodeError:
-        print(f"Error: {DATA_FILE} is not valid JSON")
-        return []
-    except Exception as e:
-        print(f"Error loading data: {e}")
-        return []
+    global _data_cache_pickle, _last_mtime
+
+    with _cache_lock:
+        if not os.path.exists(DATA_FILE):
+            _data_cache_pickle = None
+            _last_mtime = 0
+            return []
+
+        try:
+            current_mtime = os.path.getmtime(DATA_FILE)
+
+            # Jika cache valid, kembalikan dari cache
+            if _data_cache_pickle is not None and current_mtime <= _last_mtime:
+                return pickle.loads(_data_cache_pickle)
+
+            # Jika cache invalid atau belum ada, load dari disk
+            with open(DATA_FILE, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                _data_cache_pickle = pickle.dumps(data)
+                _last_mtime = current_mtime
+                return data
+        except json.JSONDecodeError:
+            print(f"Error: {DATA_FILE} is not valid JSON")
+            return []
+        except Exception as e:
+            print(f"Error loading data: {e}")
+            return []
 
 
 def save_data(data: List[Dict]) -> bool:
     """
-    Save data ke JSON file.
+    Save data ke JSON file dan update cache.
     
     Args:
         data: Array of employee data
@@ -40,9 +64,17 @@ def save_data(data: List[Dict]) -> bool:
     Returns:
         bool: True jika berhasil, False jika error
     """
+    global _data_cache_pickle, _last_mtime
+
     try:
-        with open(DATA_FILE, 'w', encoding='utf-8') as f:
-            json.dump(data, f, indent=4, ensure_ascii=False)
+        with _cache_lock:
+            with open(DATA_FILE, 'w', encoding='utf-8') as f:
+                json.dump(data, f, indent=4, ensure_ascii=False)
+
+            # Update cache setelah berhasil simpan ke disk
+            _data_cache_pickle = pickle.dumps(data)
+            _last_mtime = os.path.getmtime(DATA_FILE)
+
         return True
     except Exception as e:
         print(f"Error saving data: {e}")
