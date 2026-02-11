@@ -1,11 +1,25 @@
 from constants import (
+    # Environmental Grade Thresholds
+    TEMP_GRADE_A_MIN, TEMP_GRADE_A_MAX,
+    TEMP_GRADE_B_MIN, TEMP_GRADE_B_MAX,
+    TEMP_GRADE_C_MIN, TEMP_GRADE_C_MAX,
+    TEMP_GRADE_D_MIN,
+    NOISE_GRADE_A_MAX, NOISE_GRADE_B_MIN, NOISE_GRADE_B_MAX,
+    NOISE_GRADE_C_MIN, NOISE_GRADE_C_MAX, NOISE_GRADE_D_MIN,
+    AQI_GRADE_A_MAX, AQI_GRADE_B_MIN, AQI_GRADE_B_MAX,
+    AQI_GRADE_C_MIN, AQI_GRADE_C_MAX, AQI_GRADE_D_MIN,
+    GRADE_LABELS, GRADE_COLORS,
+    SENSOR_GRADE_SCORES,
+    # Legacy thresholds
     NOISE_THRESHOLD_DB,
     TEMP_THRESHOLD_CELSIUS,
     POLLUTION_THRESHOLD_AQI,
+    # Psychological thresholds
     PILLAR_E_THRESHOLD,
     PILLAR_R_THRESHOLD,
     PILLAR_K_THRESHOLD,
     PILLAR_R_URGENT_THRESHOLD,
+    # Wellbeing thresholds
     WELLBEING_EXCELLENT_THRESHOLD,
     WELLBEING_GOOD_THRESHOLD,
     WELLBEING_FAIR_THRESHOLD
@@ -113,29 +127,65 @@ def calculate_pilar_k(d9: float, d10: float, d11: float) -> float:
     return round(pilar_k, 2)
 
 
+def calculate_pilar_s(sensor_grade: str) -> float:
+    """
+    Hitung Pilar S (Sensor/Environment).
+    
+    Mapping Grade to Score:
+    A (Ideal) = 5.0
+    B (Aman) = 4.0
+    C (Waspada) = 2.5
+    D (Bahaya) = 1.0
+    
+    Args:
+        sensor_grade: Grade from sensor ('A', 'B', 'C', 'D')
+    
+    Returns:
+        float: Pilar S value (1-5)
+    """
+    return SENSOR_GRADE_SCORES.get(sensor_grade, 2.5)
+
+
+def calculate_ovr(e: float, r: float, k: float, s: float) -> float:
+    """
+    Hitung OVR (Overall Rating) dari 4 pilar: E, R, K, S.
+    
+    Formula: OVR = (E + R + K + S) / 4
+    
+    Args:
+        e: Pilar Energi (1-5)
+        r: Pilar Resiliensi (1-5)
+        k: Pilar Kepuasan (1-5)
+        s: Pilar Sensor (1-5)
+    
+    Returns:
+        float: OVR value (1-5), rounded to 2 decimals
+    """
+    ovr = (e + r + k + s) / 4
+    return round(ovr, 2)
+
+
 # ========================================
 # PATTERN DETERMINATION
 # ========================================
 
-def determine_pattern(pilar_e: float, pilar_r: float, pilar_k: float) -> dict:
+def determine_pattern(pilar_e: float, pilar_r: float, pilar_k: float, pilar_s: float) -> dict:
     """
-    Tentukan pola ABCD berdasarkan Hard Floor thresholds.
+    Tentukan pola ABCD berdasarkan 4 pilar ERKS (E, R, K, S).
     
-    Thresholds:
-    - E > PILLAR_E_THRESHOLD
-    - R > PILLAR_R_THRESHOLD
-    - K > PILLAR_K_THRESHOLD
+    Threshold: Skor > 3 = Tinggi, Skor <= 3 = Rendah
     
-    Patterns:
-    - A: E Tinggi, R Tinggi, K Tinggi → Optimal (Hijau)
-    - B: E Rendah, R Tinggi, K Tinggi → Stable (Biru)
-    - C: E Tinggi, R Rendah, K Rendah → Warning (Kuning)
-    - D: Lainnya → Critical (Merah)
+    Patterns ERKS:
+    - A: E-Tinggi, R-Tinggi, K-Tinggi, S-Tinggi → Optimal (Hijau)
+    - B: Minimal 3 pilar Tinggi (termasuk R) → Stable (Biru)
+    - C: Campuran (1-2 pilar Tinggi) → Warning (Kuning)
+    - D: 0-1 pilar Tinggi → Critical (Merah)
     
     Args:
-        pilar_e: Pilar Energi value
-        pilar_r: Pilar Resilience value
-        pilar_k: Pilar Kepuasan value
+        pilar_e: Pilar Energi (1-5)
+        pilar_r: Pilar Resilience (1-5)
+        pilar_k: Pilar Kepuasan (1-5)
+        pilar_s: Pilar Sensor (1-5)
     
     Returns:
         dict: {
@@ -144,28 +194,41 @@ def determine_pattern(pilar_e: float, pilar_r: float, pilar_k: float) -> dict:
             'color': hex color
         }
     """
-    high_e = pilar_e > PILLAR_E_THRESHOLD
-    high_r = pilar_r > PILLAR_R_THRESHOLD
-    high_k = pilar_k > PILLAR_K_THRESHOLD
+    THRESHOLD = 3.0
     
-    if high_e and high_r and high_k:
+    high_e = pilar_e > THRESHOLD
+    high_r = pilar_r > THRESHOLD
+    high_k = pilar_k > THRESHOLD
+    high_s = pilar_s > THRESHOLD
+    
+    # Count high pillars
+    high_count = sum([high_e, high_r, high_k, high_s])
+    
+    # Pattern Colors aligned with Orange-Yellow Palette
+    # A=Optimal (Green), B=Stable (Blue), C=Warning (Deep Saffron), D=Critical (Red)
+    
+    # Pattern A: All 4 pillars high
+    if high_count == 4:
         return {
             'type': 'A',
             'label': 'Optimal',
             'color': '#2ECC71'
         }
-    elif (not high_e) and high_r and high_k:
+    # Pattern B: 3 pillars high (must include R - Resilience is critical)
+    elif high_count == 3 and high_r:
         return {
             'type': 'B',
             'label': 'Stable',
             'color': '#3498DB'
         }
-    elif high_e and (not high_r) and (not high_k):
+    # Pattern C: 2 pillars high (mixed)
+    elif high_count == 2:
         return {
             'type': 'C',
             'label': 'Warning',
-            'color': '#F1C40F'
+            'color': '#ff9500'  # Deep Saffron from palette
         }
+    # Pattern D: 0-1 pillar high (mostly low)
     else:
         return {
             'type': 'D',
@@ -279,6 +342,114 @@ def assess_environmental_risk(env_data: dict) -> list:
     return alerts
 
 
+# ========================================
+# ENVIRONMENTAL GRADE CALCULATIONS
+# ========================================
+
+def calculate_sensor_grade(temp: float, noise: float, aqi: float) -> dict:
+    """
+    Calculate environmental grade based on sensor readings.
+    
+    Grade System:
+    A (Ideal): Temp 18-22°C, Noise <60 dBA, AQI 0-50
+    B (Safe): Temp 23-25°C, Noise 60-74 dBA, AQI 51-75
+    C (Warning): Temp 26-29°C, Noise 75-84 dBA, AQI 76-99
+    D (Danger): Temp ≥30°C, Noise ≥85 dBA, AQI ≥100
+    
+    The overall grade is the WORST grade among all three sensors.
+    
+    Args:
+        temp: Temperature in °C
+        noise: Noise level in dBA
+        aqi: Air Quality Index
+        
+    Returns:
+        dict: {
+            'grade': 'A'|'B'|'C'|'D',
+            'label': str,
+            'color': str,
+            'scores': {
+                'temp': {'value': float, 'grade': str},
+                'noise': {'value': float, 'grade': str},
+                'aqi': {'value': float, 'grade': str}
+            }
+        }
+    """
+    # Calculate individual sensor grades
+    temp_grade = _get_temp_grade(temp)
+    noise_grade = _get_noise_grade(noise)
+    aqi_grade = _get_aqi_grade(aqi)
+    
+    # Overall grade is the WORST (highest letter) among all sensors
+    grades = [temp_grade, noise_grade, aqi_grade]
+    overall_grade = max(grades)  # D > C > B > A
+    
+    return {
+        'grade': overall_grade,
+        'label': GRADE_LABELS.get(overall_grade, 'Unknown'),
+        'color': GRADE_COLORS.get(overall_grade, '#999999'),
+        'scores': {
+            'temp': {'value': round(temp, 1), 'grade': temp_grade},
+            'noise': {'value': round(noise, 1), 'grade': noise_grade},
+            'aqi': {'value': round(aqi), 'grade': aqi_grade}
+        }
+    }
+
+
+def _get_temp_grade(temp: float) -> str:
+    """Get grade for temperature. Using < and >= to avoid gaps.
+    
+    A: >=18 AND <23 (18-22.99)
+    B: >=23 AND <26 (23-25.99)
+    C: >=26 AND <30 (26-29.99)
+    D: <18 OR >=30
+    """
+    if temp >= TEMP_GRADE_A_MIN and temp < TEMP_GRADE_A_MAX:
+        return 'A'
+    elif temp >= TEMP_GRADE_B_MIN and temp < TEMP_GRADE_B_MAX:
+        return 'B'
+    elif temp >= TEMP_GRADE_C_MIN and temp < TEMP_GRADE_C_MAX:
+        return 'C'
+    else:
+        return 'D'  # temp < 18 or temp >= 30
+
+
+def _get_noise_grade(noise: float) -> str:
+    """Get grade for noise level. Using < and >= to avoid gaps.
+    
+    A: <60
+    B: >=60 AND <75 (60-74.99)
+    C: >=75 AND <85 (75-84.99)
+    D: >=85
+    """
+    if noise < NOISE_GRADE_A_MAX:
+        return 'A'
+    elif noise >= NOISE_GRADE_B_MIN and noise < NOISE_GRADE_B_MAX:
+        return 'B'
+    elif noise >= NOISE_GRADE_C_MIN and noise < NOISE_GRADE_C_MAX:
+        return 'C'
+    else:
+        return 'D'  # noise >= 85
+
+
+def _get_aqi_grade(aqi: float) -> str:
+    """Get grade for AQI. Using < and >= to avoid gaps.
+    
+    A: <51 (0-50.99)
+    B: >=51 AND <76 (51-75.99)
+    C: >=76 AND <100 (76-99.99)
+    D: >=100
+    """
+    if aqi < AQI_GRADE_A_MAX:
+        return 'A'
+    elif aqi >= AQI_GRADE_B_MIN and aqi < AQI_GRADE_B_MAX:
+        return 'B'
+    elif aqi >= AQI_GRADE_C_MIN and aqi < AQI_GRADE_C_MAX:
+        return 'C'
+    else:
+        return 'D'  # aqi >= 100
+
+
 def calculate_overall_wellbeing(e: float, r: float, k: float) -> dict:
     """
     Calculate overall well-being score dari E-R-K pillars.
@@ -311,6 +482,40 @@ def calculate_overall_wellbeing(e: float, r: float, k: float) -> dict:
     
     return {
         'score': round(avg_score, 2),
+        'percentage': percentage,
+        'label': label,
+        'color': color
+    }
+
+
+def calculate_overall_wellbeing_from_ovr(ovr: float) -> dict:
+    """
+    Calculate overall well-being score dari OVR (4 pillars: E-R-K-S).
+    
+    Args:
+        ovr: Overall Rating (1-5)
+    
+    Returns:
+        dict: {'score': float, 'percentage': int, 'label': str, 'color': str}
+    """
+    percentage = int((ovr / 5) * 100)
+    
+    # Determine label dan color - aligned with Orange-Yellow Palette
+    if ovr >= WELLBEING_EXCELLENT_THRESHOLD:
+        label = 'EXCELLENT'
+        color = '#2ECC71'
+    elif ovr >= WELLBEING_GOOD_THRESHOLD:
+        label = 'GOOD'
+        color = '#3498DB'
+    elif ovr >= WELLBEING_FAIR_THRESHOLD:
+        label = 'FAIR'
+        color = '#ff9500'  # Deep Saffron from palette
+    else:
+        label = 'POOR'
+        color = '#E74C3C'
+    
+    return {
+        'score': round(ovr, 2),
         'percentage': percentage,
         'label': label,
         'color': color
@@ -357,7 +562,7 @@ def process_employee_data(employee: dict) -> dict:
         'd11': scores.get('d11', 3),
     }
     
-    # Calculate Pillars
+    # Calculate Pillars (E-R-K)
     pilar_e = calculate_pilar_e(
         dimensions['d1'],
         dimensions['d2'],
@@ -378,8 +583,18 @@ def process_employee_data(employee: dict) -> dict:
         dimensions['d11']
     )
     
-    # Determine Pattern
-    pattern = determine_pattern(pilar_e, pilar_r, pilar_k)
+    # Calculate Environmental Sensor Grade
+    sensor_grade_data = calculate_sensor_grade(
+        env.get('temp', 25),
+        env.get('noise', 50),
+        env.get('pollution', 30)
+    )
+    
+    # Calculate Pilar S (Sensor) - 1-5 scale
+    pilar_s = calculate_pilar_s(sensor_grade_data['grade'])
+    
+    # Determine Pattern ERKS (4 pillars)
+    pattern = determine_pattern(pilar_e, pilar_r, pilar_k, pilar_s)
     
     # Calculate Overall Well-being
     wellbeing = calculate_overall_wellbeing(pilar_e, pilar_r, pilar_k)
@@ -388,6 +603,12 @@ def process_employee_data(employee: dict) -> dict:
     psych_alerts = check_hard_floor(pilar_e, pilar_r, pilar_k)
     env_alerts = assess_environmental_risk(env)
     all_alerts = psych_alerts + env_alerts
+    
+    # Calculate OVR (Overall Rating) from 4 pillars: E, R, K, S
+    ovr = calculate_ovr(pilar_e, pilar_r, pilar_k, pilar_s)
+    
+    # Calculate Overall Well-being dengan OVR
+    wellbeing = calculate_overall_wellbeing_from_ovr(ovr)
     
     # Build enriched result
     return {
@@ -400,11 +621,15 @@ def process_employee_data(employee: dict) -> dict:
         'pillars': {
             'E': pilar_e,
             'R': pilar_r,
-            'K': pilar_k
+            'K': pilar_k,
+            'S': pilar_s
         },
+        'ovr': ovr,
         'pattern': pattern,
         'wellbeing': wellbeing,
         'alerts': all_alerts,
         'has_risk': len(all_alerts) > 0,
-        'env': env
+        'env': env,
+        'sensor_grade': sensor_grade_data,
+        'submitted_at': employee.get('submitted_at')  # Timestamp saat submit
     }

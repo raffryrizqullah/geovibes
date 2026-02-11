@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Geo-Vibes Profile Survey</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13ec5b",
+                        "primary-dark": "#0fb946",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#102216",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1a3322",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        /* Custom scrollbar for better aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background-color: #334155;
+        }
+        
+        /* Custom radio button styles to match theme */
+        .likert-radio:checked {
+            background-color: #13ec5b;
+            border-color: #13ec5b;
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+        }
+        .likert-radio:focus {
+            ring-color: #13ec5b;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-100 font-display antialiased min-h-screen flex flex-col">
+<!-- Sticky Header & Progress Bar -->
+<header class="sticky top-0 z-50 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 shadow-sm">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="h-16 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-primary/30">
+                        G
+                    </div>
+<span class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">Geo-Vibes Profile</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-sm font-medium text-gray-500 dark:text-gray-400 hidden sm:block">Completing Profile</span>
+<div class="w-32 sm:w-64 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[0%]" id="progress-bar"></div>
+</div>
+<span class="text-sm font-bold text-primary">0%</span>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-grow py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-10">
+<!-- Section 1: Identity Information -->
+<section aria-labelledby="identity-heading" class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 p-8 transition-colors">
+<div class="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-4 border-b border-gray-100 dark:border-gray-700">
+<div>
+<h2 class="text-2xl font-bold text-gray-900 dark:text-white" id="identity-heading">Identitas Responden</h2>
+<p class="text-gray-500 dark:text-gray-400 mt-1">Lengkapi data diri dan lokasi kerja Anda saat ini.</p>
+</div>
+<div class="mt-4 md:mt-0 px-3 py-1 bg-primary/10 text-primary-dark dark:text-primary rounded-full text-sm font-medium inline-block">
+                    Step 1 of 2
+                </div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+<!-- Personal Info Column -->
+<div class="space-y-6">
+<div>
+<label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="nama-lengkap">Nama Lengkap</label>
+<div class="relative rounded-md shadow-sm">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-icons text-gray-400 text-sm">person</span>
+</div>
+<input class="focus:ring-primary focus:border-primary block w-full pl-10 sm:text-sm border-gray-300 dark:border-gray-600 dark:bg-background-dark dark:text-white rounded-lg py-3" id="nama-lengkap" name="nama-lengkap" placeholder="Masukan nama lengkap anda" type="text"/>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div>
+<label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="posisi">Posisi / Jabatan</label>
+<select class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 dark:bg-background-dark dark:text-white rounded-lg py-3" id="posisi" name="posisi">
+<option>Pilih Posisi</option>
+<option>Staff</option>
+<option>Supervisor</option>
+<option>Manager</option>
+<option>Director</option>
+</select>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="lokasi">Lokasi Kerja (Site)</label>
+<select class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 dark:bg-background-dark dark:text-white rounded-lg py-3" id="lokasi" name="lokasi">
+<option>Pilih Lokasi</option>
+<option>Jakarta HQ</option>
+<option>Surabaya Branch</option>
+<option>Site Kalimantan A</option>
+<option>Site Sumatera B</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Geolocation Column -->
+<div class="bg-background-light dark:bg-background-dark rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+<span class="material-icons text-primary text-xl">location_on</span>
+                            Titik Koordinat
+                        </h3>
+<span class="text-xs text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">Wajib Diisi</span>
+</div>
+<div class="grid grid-cols-2 gap-4 mb-4">
+<div>
+<label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Latitude</label>
+<input class="block w-full text-sm bg-gray-100 dark:bg-gray-800 border-transparent rounded-lg text-gray-500 cursor-not-allowed" readonly="" type="text" value="-6.2088"/>
+</div>
+<div>
+<label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Longitude</label>
+<input class="block w-full text-sm bg-gray-100 dark:bg-gray-800 border-transparent rounded-lg text-gray-500 cursor-not-allowed" readonly="" type="text" value="106.8456"/>
+</div>
+</div>
+<button class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 group" type="button">
+<span class="material-icons text-white mr-2 text-sm group-hover:animate-bounce">my_location</span>
+                        Ambil Lokasi Saat Ini
+                    </button>
+<p class="mt-2 text-xs text-center text-gray-400 dark:text-gray-500">Pastikan izin lokasi browser Anda aktif.</p>
+<!-- Decorative Map Placeholder -->
+<div class="mt-4 h-24 rounded-lg overflow-hidden relative">
+<img class="w-full h-full object-cover opacity-60" data-alt="Abstract blurry map view showing vague geography" data-location="Jakarta" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfF29IpA-Ton9wHKBFQPCipd1vUwQ126EAhXMuJ3SwF29WXIme2wRkm8WLgPU7h6YrDmbg1JxibBx1sD36yG74D9xwCiHjIMassnLR2hdFafJhqE_v0fvx4SEnitn47xIOGfuW5Z0MPqidmR-YJ632QCwROr5PMxxizUwoUvB-L0keMazXqLWr-hWNNgo5jYbvtagjeOvl5wg-XqiJRZx_GZwpiiolZ5ckccjcae-jNEeUqReq9Xn2AMrVBRI_JbVaLpt8gx844Gc"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background-light dark:from-background-dark to-transparent"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: Questionnaire -->
+<section aria-labelledby="survey-heading">
+<div class="mb-8">
+<h2 class="text-3xl font-bold text-gray-900 dark:text-white" id="survey-heading">Survey Profil</h2>
+<p class="text-lg text-gray-500 dark:text-gray-400 mt-2">Mohon isi kuesioner berikut sesuai dengan kondisi yang Anda rasakan. </p>
+<div class="flex items-center gap-4 mt-4 text-sm text-gray-500">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gray-300"></span> 1 = Sangat Tidak Setuju</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary"></span> 5 = Sangat Setuju</span>
+</div>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
+<!-- Pillar 1: Energi -->
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden flex flex-col h-full">
+<div class="bg-primary/10 dark:bg-primary/5 p-6 border-b border-primary/10">
+<div class="flex items-center gap-3">
+<span class="p-2 bg-white dark:bg-background-dark rounded-lg text-primary shadow-sm">
+<span class="material-icons">bolt</span>
+</span>
+<h3 class="text-xl font-bold text-gray-900 dark:text-white">Energi</h3>
+</div>
+</div>
+<div class="p-6 space-y-8 flex-grow">
+<!-- Q1 -->
+<div class="space-y-3">
+<div class="flex justify-between items-baseline">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">D1</span>
+</div>
+<p class="text-gray-800 dark:text-gray-200 font-medium">Saya merasa penuh semangat setiap kali memulai hari kerja.</p>
+<div class="flex justify-between items-center pt-2 px-1">
+<span class="text-xs text-gray-400">1</span>
+<div class="flex gap-3 sm:gap-4">
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1" type="radio"/></label>
+</div>
+<span class="text-xs text-gray-400">5</span>
+</div>
+</div>
+<!-- Q2 -->
+<div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-baseline">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">D2</span>
+</div>
+<p class="text-gray-800 dark:text-gray-200 font-medium">Beban kerja fisik saya saat ini masih dalam batas wajar.</p>
+<div class="flex justify-between items-center pt-2 px-1">
+<span class="text-xs text-gray-400">1</span>
+<div class="flex gap-3 sm:gap-4">
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2" type="radio"/></label>
+</div>
+<span class="text-xs text-gray-400">5</span>
+</div>
+</div>
+<!-- Q3 -->
+<div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-baseline">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">D3</span>
+</div>
+<p class="text-gray-800 dark:text-gray-200 font-medium">Saya memiliki waktu istirahat yang cukup di sela pekerjaan.</p>
+<div class="flex justify-between items-center pt-2 px-1">
+<span class="text-xs text-gray-400">1</span>
+<div class="flex gap-3 sm:gap-4">
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3" type="radio"/></label>
+</div>
+<span class="text-xs text-gray-400">5</span>
+</div>
+</div>
+<!-- Q4 -->
+<div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-baseline">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">D4</span>
+</div>
+<p class="text-gray-800 dark:text-gray-200 font-medium">Saya jarang merasa kelelahan yang berlebihan setelah bekerja.</p>
+<div class="flex justify-between items-center pt-2 px-1">
+<span class="text-xs text-gray-400">1</span>
+<div class="flex gap-3 sm:gap-4">
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4" type="radio"/></label>
+</div>
+<span class="text-xs text-gray-400">5</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Pillar 2: Resiliensi -->
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden flex flex-col h-full">
+<div class="bg-primary/10 dark:bg-primary/5 p-6 border-b border-primary/10">
+<div class="flex items-center gap-3">
+<span class="p-2 bg-white dark:bg-background-dark rounded-lg text-primary shadow-sm">
+<span class="material-icons">psychology</span>
+</span>
+<h3 class="text-xl font-bold text-gray-900 dark:text-white">Resiliensi</h3>
+</div>
+</div>
+<div class="p-6 space-y-8 flex-grow">
+<!-- Q5 -->
+<div class="space-y-3">
+<div class="flex justify-between items-baseline">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">D5</span>
+</div>
+<p class="text-gray-800 dark:text-gray-200 font-medium">Saya mampu tetap tenang saat menghadapi tekanan kerja.</p>
+<div class="flex justify-between items-center pt-2 px-1">
+<span class="text-xs text-gray-400">1</span>
+<div class="flex gap-3 sm:gap-4">
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5" type="radio"/></label>
+</div>
+<span class="text-xs text-gray-400">5</span>
+</div>
+</div>
+<!-- Q6 -->
+<div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-baseline">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">D6</span>
+</div>
+<p class="text-gray-800 dark:text-gray-200 font-medium">Saya dapat bangkit kembali dengan cepat setelah mengalami kegagalan.</p>
+<div class="flex justify-between items-center pt-2 px-1">
+<span class="text-xs text-gray-400">1</span>
+<div class="flex gap-3 sm:gap-4">
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6" type="radio"/></label>
+</div>
+<span class="text-xs text-gray-400">5</span>
+</div>
+</div>
+<!-- Q7 -->
+<div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-baseline">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">D7</span>
+</div>
+<p class="text-gray-800 dark:text-gray-200 font-medium">Saya melihat masalah sebagai tantangan yang harus diselesaikan.</p>
+<div class="flex justify-between items-center pt-2 px-1">
+<span class="text-xs text-gray-400">1</span>
+<div class="flex gap-3 sm:gap-4">
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7" type="radio"/></label>
+</div>
+<span class="text-xs text-gray-400">5</span>
+</div>
+</div>
+<!-- Q8 -->
+<div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-baseline">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">D8</span>
+</div>
+<p class="text-gray-800 dark:text-gray-200 font-medium">Saya percaya diri dengan kemampuan saya dalam menyelesaikan tugas.</p>
+<div class="flex justify-between items-center pt-2 px-1">
+<span class="text-xs text-gray-400">1</span>
+<div class="flex gap-3 sm:gap-4">
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8" type="radio"/></label>
+</div>
+<span class="text-xs text-gray-400">5</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Pillar 3: Kepuasan -->
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden flex flex-col h-full">
+<div class="bg-primary/10 dark:bg-primary/5 p-6 border-b border-primary/10">
+<div class="flex items-center gap-3">
+<span class="p-2 bg-white dark:bg-background-dark rounded-lg text-primary shadow-sm">
+<span class="material-icons">sentiment_satisfied_alt</span>
+</span>
+<h3 class="text-xl font-bold text-gray-900 dark:text-white">Kepuasan</h3>
+</div>
+</div>
+<div class="p-6 space-y-8 flex-grow">
+<!-- Q9 -->
+<div class="space-y-3">
+<div class="flex justify-between items-baseline">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">D9</span>
+</div>
+<p class="text-gray-800 dark:text-gray-200 font-medium">Saya merasa dihargai di tempat kerja saya saat ini.</p>
+<div class="flex justify-between items-center pt-2 px-1">
+<span class="text-xs text-gray-400">1</span>
+<div class="flex gap-3 sm:gap-4">
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9" type="radio"/></label>
+</div>
+<span class="text-xs text-gray-400">5</span>
+</div>
+</div>
+<!-- Q10 -->
+<div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-baseline">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">D10</span>
+</div>
+<p class="text-gray-800 dark:text-gray-200 font-medium">Saya puas dengan keseimbangan antara pekerjaan dan kehidupan pribadi.</p>
+<div class="flex justify-between items-center pt-2 px-1">
+<span class="text-xs text-gray-400">1</span>
+<div class="flex gap-3 sm:gap-4">
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10" type="radio"/></label>
+</div>
+<span class="text-xs text-gray-400">5</span>
+</div>
+</div>
+<!-- Q11 -->
+<div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
+<div class="flex justify-between items-baseline">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">D11</span>
+</div>
+<p class="text-gray-800 dark:text-gray-200 font-medium">Saya akan merekomendasikan perusahaan ini sebagai tempat kerja yang baik.</p>
+<div class="flex justify-between items-center pt-2 px-1">
+<span class="text-xs text-gray-400">1</span>
+<div class="flex gap-3 sm:gap-4">
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11" type="radio"/></label>
+<label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11" type="radio"/></label>
+</div>
+<span class="text-xs text-gray-400">5</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer Action -->
+<footer class="sticky bottom-0 z-40 bg-surface-light dark:bg-surface-dark border-t border-gray-200 dark:border-gray-800 py-4 px-4 sm:px-6 lg:px-8 mt-auto shadow-[0_-5px_15px_rgba(0,0,0,0.05)]">
+<div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+<div class="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">
+                Geo-Vibes Profile © 2024. All data is confidential.
+            </div>
+<div class="w-full sm:w-auto flex gap-4">
+<button class="flex-1 sm:flex-none px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-transparent hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none transition-colors" type="button">
+                    Save Draft
+                </button>
+<button class="flex-1 sm:flex-none px-8 py-3 border border-transparent rounded-lg shadow-lg text-sm font-bold text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transform hover:-translate-y-0.5 transition-all" type="submit">
+                    Kirim Profil
+                </button>
+</div>
+</div>
+</footer>
+<script>
+        // Simple script to demonstrate interactivity visualization (NO BUSINESS LOGIC)
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                const totalQuestions = 11;
+                const checked = document.querySelectorAll('input[type="radio"]:checked').length;
+                const progress = Math.min((checked / totalQuestions) * 100, 100);
+                
+                const progressBar = document.getElementById('progress-bar');
+                const progressText = progressBar.parentElement.nextElementSibling;
+                
+                progressBar.style.width = `${progress}%`;
+                progressText.innerText = `${Math.round(progress)}%`;
+            });
+        });
+    </script>
+</body></html>

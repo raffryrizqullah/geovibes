@@ -1,448 +1,777 @@
 [
     {
         "id": 1,
-        "name": "Rizki Ramadhan",
-        "role": "Full-stack Developer",
-        "site": "Braga Digital Hub",
+        "name": "Ahmad Fauzi",
+        "role": "Security",
+        "site": "Department of Electrical Engineering",
         "coords": [
-            -6.9175,
-            107.6191
+            -7.68588955768175,
+            110.4105875690815
         ],
         "scores": {
-            "d1": 5,
-            "d2": 4,
-            "d3": 5,
-            "d4": 4,
-            "d5": 4,
-            "d6": 2,
-            "d7": 5,
-            "d8": 4,
-            "d9": 5,
-            "d10": 4,
-            "d11": 5
+            "d1": 4.5,
+            "d2": 4.5,
+            "d3": 4.5,
+            "d4": 4.5,
+            "d5": 4.5,
+            "d6": 4.5,
+            "d7": 4.5,
+            "d8": 4.5,
+            "d9": 4.5,
+            "d10": 4.5,
+            "d11": 4.5
         },
         "env": {
-            "noise": 45,
+            "noise": 42,
             "temp": 24,
             "pollution": 35
+        },
+        "submitted_at": "2026-02-02T02:19:51.559063",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 42,
+            "temp": 24,
+            "aqi": 35,
+            "grade": "B",
+            "label": "Aman"
         }
     },
     {
         "id": 2,
-        "name": "Dewi Lestari",
-        "role": "UI/UX Designer",
-        "site": "Braga Digital Hub",
+        "name": "Siti Rahmah",
+        "role": "Customer Service",
+        "site": "Faculty of Civil Engineering and Planning",
         "coords": [
-            -6.918,
-            107.6195
+            -7.686516122937915,
+            110.41319444503505
         ],
         "scores": {
-            "d1": 4,
-            "d2": 5,
-            "d3": 4,
-            "d4": 5,
-            "d5": 5,
-            "d6": 1,
-            "d7": 4,
-            "d8": 5,
-            "d9": 4,
-            "d10": 5,
-            "d11": 5
+            "d1": 4.0,
+            "d2": 4.5,
+            "d3": 4.0,
+            "d4": 4.5,
+            "d5": 4.0,
+            "d6": 4.5,
+            "d7": 4.0,
+            "d8": 4.5,
+            "d9": 4.5,
+            "d10": 4.0,
+            "d11": 4.5
         },
         "env": {
-            "noise": 42,
+            "noise": 38,
             "temp": 23,
             "pollution": 30
+        },
+        "submitted_at": "2026-01-28T02:19:51.559100",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 38,
+            "temp": 23,
+            "aqi": 30,
+            "grade": "B",
+            "label": "Aman"
         }
     },
     {
         "id": 3,
-        "name": "Siti Fatimah",
-        "role": "Operator Mesin Jahit",
-        "site": "Cimahi Garment Industries",
+        "name": "Budi Santoso",
+        "role": "Lecturer",
+        "site": "Department of Pharmacy",
         "coords": [
-            -6.8722,
-            107.5425
+            -7.687350008750621,
+            110.41326350803398
         ],
         "scores": {
-            "d1": 4,
-            "d2": 5,
-            "d3": 4,
-            "d4": 4,
-            "d5": 3,
-            "d6": 4,
-            "d7": 2,
-            "d8": 3,
-            "d9": 3,
-            "d10": 2,
-            "d11": 3
+            "d1": 4.5,
+            "d2": 4.0,
+            "d3": 4.5,
+            "d4": 4.0,
+            "d5": 4.5,
+            "d6": 4.0,
+            "d7": 4.5,
+            "d8": 4.0,
+            "d9": 4.5,
+            "d10": 4.5,
+            "d11": 4.0
         },
         "env": {
-            "noise": 85,
-            "temp": 32,
-            "pollution": 65
+            "noise": 40,
+            "temp": 22,
+            "pollution": 28
+        },
+        "submitted_at": "2026-01-15T02:19:51.559110",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 40,
+            "temp": 22,
+            "aqi": 28,
+            "grade": "A",
+            "label": "Ideal"
         }
     },
     {
         "id": 4,
-        "name": "Budi Santoso",
-        "role": "Supervisor Produksi",
-        "site": "Cimahi Garment Industries",
+        "name": "Dewi Lestari",
+        "role": "Cleaning Service",
+        "site": "Faculty of Law",
         "coords": [
-            -6.873,
-            107.543
+            -7.689151457491555,
+            110.41298177225322
         ],
         "scores": {
-            "d1": 3,
-            "d2": 2,
-            "d3": 3,
-            "d4": 3,
-            "d5": 5,
-            "d6": 2,
-            "d7": 4,
-            "d8": 5,
-            "d9": 4,
-            "d10": 5,
-            "d11": 4
+            "d1": 2.5,
+            "d2": 2.0,
+            "d3": 2.5,
+            "d4": 2.0,
+            "d5": 4.5,
+            "d6": 4.0,
+            "d7": 4.5,
+            "d8": 4.5,
+            "d9": 4.0,
+            "d10": 4.5,
+            "d11": 4.0
         },
         "env": {
-            "noise": 80,
-            "temp": 30,
-            "pollution": 60
+            "noise": 45,
+            "temp": 25,
+            "pollution": 32
+        },
+        "submitted_at": "2026-01-25T02:19:51.559117",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 45,
+            "temp": 25,
+            "aqi": 32,
+            "grade": "B",
+            "label": "Aman"
         }
     },
     {
         "id": 5,
-        "name": "Andi Wirawan",
-        "role": "Forklift Operator",
-        "site": "Margaasih Distribution Center",
+        "name": "Eko Prasetyo",
+        "role": "Student Staff",
+        "site": "Department of Communication Studies",
         "coords": [
-            -6.9456,
-            107.5689
+            -7.6868497212771505,
+            110.41342523149791
         ],
         "scores": {
-            "d1": 4,
-            "d2": 4,
-            "d3": 5,
-            "d4": 4,
-            "d5": 4,
-            "d6": 2,
-            "d7": 4,
-            "d8": 4,
-            "d9": 4,
-            "d10": 5,
-            "d11": 4
+            "d1": 2.0,
+            "d2": 2.5,
+            "d3": 2.5,
+            "d4": 2.0,
+            "d5": 4.0,
+            "d6": 4.5,
+            "d7": 4.0,
+            "d8": 4.5,
+            "d9": 4.5,
+            "d10": 4.0,
+            "d11": 4.5
         },
         "env": {
-            "noise": 70,
-            "temp": 28,
-            "pollution": 50
+            "noise": 48,
+            "temp": 24,
+            "pollution": 38
+        },
+        "submitted_at": "2026-02-06T02:19:51.559122",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 48,
+            "temp": 24,
+            "aqi": 38,
+            "grade": "B",
+            "label": "Aman"
         }
     },
     {
         "id": 6,
-        "name": "Maya Kartika",
-        "role": "QC Inspector",
-        "site": "Margahayu Food Processing",
+        "name": "Fitriani",
+        "role": "Security",
+        "site": "Faculty of Islamic Studies",
         "coords": [
-            -6.9589,
-            107.6234
+            -7.687695698470617,
+            110.4151399311201
         ],
         "scores": {
-            "d1": 5,
-            "d2": 4,
-            "d3": 4,
-            "d4": 5,
-            "d5": 4,
-            "d6": 1,
-            "d7": 5,
-            "d8": 4,
-            "d9": 5,
-            "d10": 4,
-            "d11": 5
+            "d1": 2.5,
+            "d2": 2.0,
+            "d3": 2.0,
+            "d4": 2.5,
+            "d5": 4.5,
+            "d6": 4.0,
+            "d7": 4.5,
+            "d8": 4.0,
+            "d9": 4.5,
+            "d10": 4.0,
+            "d11": 4.5
         },
         "env": {
-            "noise": 65,
-            "temp": 26,
-            "pollution": 45
+            "noise": 44,
+            "temp": 23,
+            "pollution": 36
+        },
+        "submitted_at": "2026-02-02T02:19:51.559127",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 44,
+            "temp": 23,
+            "aqi": 36,
+            "grade": "B",
+            "label": "Aman"
         }
     },
     {
         "id": 7,
-        "name": "Joko Prasetyo",
-        "role": "Head Chef",
-        "site": "Margahayu Food Processing",
+        "name": "Gunawan",
+        "role": "Cleaning Service",
+        "site": "Faculty of Mathematics & Natural Sciences",
         "coords": [
-            -6.9595,
-            107.624
+            -7.687309444180755,
+            110.41326832737911
         ],
         "scores": {
-            "d1": 5,
-            "d2": 5,
-            "d3": 4,
-            "d4": 5,
-            "d5": 3,
-            "d6": 4,
-            "d7": 2,
-            "d8": 3,
-            "d9": 3,
-            "d10": 2,
-            "d11": 3
+            "d1": 4.5,
+            "d2": 4.0,
+            "d3": 4.5,
+            "d4": 4.0,
+            "d5": 2.0,
+            "d6": 2.5,
+            "d7": 2.0,
+            "d8": 2.5,
+            "d9": 4.5,
+            "d10": 4.0,
+            "d11": 4.5
         },
         "env": {
-            "noise": 75,
-            "temp": 34,
-            "pollution": 55
+            "noise": 52,
+            "temp": 27,
+            "pollution": 45
+        },
+        "submitted_at": "2026-01-31T02:19:51.559131",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 52,
+            "temp": 27,
+            "aqi": 45,
+            "grade": "C",
+            "label": "Waspada"
         }
     },
     {
         "id": 8,
-        "name": "Rina Amelia",
-        "role": "Furniture Designer",
-        "site": "Baleendah Craft Workshop",
+        "name": "Heni Susanti",
+        "role": "Lecturer",
+        "site": "CILACS",
         "coords": [
-            -7.0156,
-            107.6378
+            -7.687030738616454,
+            110.41821485623
         ],
         "scores": {
-            "d1": 4,
-            "d2": 5,
-            "d3": 5,
-            "d4": 4,
-            "d5": 5,
-            "d6": 1,
-            "d7": 4,
-            "d8": 5,
-            "d9": 5,
-            "d10": 5,
-            "d11": 4
+            "d1": 4.0,
+            "d2": 4.5,
+            "d3": 4.0,
+            "d4": 2.5,
+            "d5": 2.0,
+            "d6": 2.5,
+            "d7": 2.0,
+            "d8": 2.5,
+            "d9": 4.0,
+            "d10": 4.5,
+            "d11": 4.0
         },
         "env": {
-            "noise": 60,
-            "temp": 27,
-            "pollution": 40
+            "noise": 55,
+            "temp": 26,
+            "pollution": 48
+        },
+        "submitted_at": "2026-01-14T02:19:51.559136",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 55,
+            "temp": 26,
+            "aqi": 48,
+            "grade": "C",
+            "label": "Waspada"
         }
     },
     {
         "id": 9,
-        "name": "Hendra Gunawan",
-        "role": "Tukang Kayu Senior",
-        "site": "Baleendah Craft Workshop",
+        "name": "Irfan Maulana",
+        "role": "Student Staff",
+        "site": "Campus UII Main Library",
         "coords": [
-            -7.016,
-            107.6385
+            -7.688642224756733,
+            110.41510004626825
         ],
         "scores": {
-            "d1": 2,
-            "d2": 3,
-            "d3": 3,
-            "d4": 2,
-            "d5": 5,
-            "d6": 2,
-            "d7": 5,
-            "d8": 4,
-            "d9": 4,
-            "d10": 5,
-            "d11": 5
+            "d1": 4.5,
+            "d2": 2.5,
+            "d3": 4.0,
+            "d4": 4.5,
+            "d5": 2.5,
+            "d6": 2.0,
+            "d7": 2.5,
+            "d8": 2.0,
+            "d9": 4.5,
+            "d10": 4.0,
+            "d11": 2.5
         },
         "env": {
-            "noise": 68,
-            "temp": 29,
-            "pollution": 48
+            "noise": 50,
+            "temp": 28,
+            "pollution": 42
+        },
+        "submitted_at": "2026-01-13T02:19:51.559140",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 50,
+            "temp": 28,
+            "aqi": 42,
+            "grade": "C",
+            "label": "Waspada"
         }
     },
     {
         "id": 10,
-        "name": "Nia Kurniawati",
-        "role": "QC Sepatu",
-        "site": "Rancaekek Footwear Plant",
+        "name": "Joko Widodo",
+        "role": "Security",
+        "site": "Department of Electrical Engineering",
         "coords": [
-            -6.9689,
-            107.7678
+            -7.6865403221047535,
+            110.41072500094184
         ],
         "scores": {
-            "d1": 4,
-            "d2": 4,
-            "d3": 5,
-            "d4": 4,
-            "d5": 4,
-            "d6": 2,
-            "d7": 4,
-            "d8": 5,
-            "d9": 4,
-            "d10": 4,
-            "d11": 5
+            "d1": 2.0,
+            "d2": 2.5,
+            "d3": 2.0,
+            "d4": 2.5,
+            "d5": 2.0,
+            "d6": 2.5,
+            "d7": 2.0,
+            "d8": 2.5,
+            "d9": 2.0,
+            "d10": 2.5,
+            "d11": 2.0
         },
         "env": {
-            "noise": 72,
-            "temp": 30,
-            "pollution": 52
+            "noise": 88,
+            "temp": 32,
+            "pollution": 110
+        },
+        "submitted_at": "2026-01-31T02:19:51.559146",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 88,
+            "temp": 32,
+            "aqi": 110,
+            "grade": "D",
+            "label": "Bahaya"
         }
     },
     {
         "id": 11,
-        "name": "Asep Suryadi",
-        "role": "Operator Cutting",
-        "site": "Rancaekek Footwear Plant",
+        "name": "Kartika Sari",
+        "role": "Cleaning Service",
+        "site": "Faculty of Law",
         "coords": [
-            -6.9695,
-            107.7685
+            -7.688740412320524,
+            110.41249469457793
         ],
         "scores": {
-            "d1": 4,
-            "d2": 5,
-            "d3": 4,
-            "d4": 4,
-            "d5": 2,
-            "d6": 5,
-            "d7": 3,
-            "d8": 2,
-            "d9": 2,
-            "d10": 3,
-            "d11": 3
+            "d1": 1.5,
+            "d2": 2.0,
+            "d3": 1.5,
+            "d4": 2.0,
+            "d5": 2.5,
+            "d6": 2.0,
+            "d7": 2.5,
+            "d8": 2.0,
+            "d9": 1.5,
+            "d10": 2.0,
+            "d11": 1.5
         },
         "env": {
-            "noise": 88,
-            "temp": 33,
-            "pollution": 70
+            "noise": 92,
+            "temp": 35,
+            "pollution": 125
+        },
+        "submitted_at": "2026-01-25T02:19:51.559152",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 92,
+            "temp": 35,
+            "aqi": 125,
+            "grade": "D",
+            "label": "Bahaya"
         }
     },
     {
         "id": 12,
-        "name": "Lina Marlina",
-        "role": "HSE Officer",
-        "site": "Cilengkrang Bricks Factory",
+        "name": "Lukman Hakim",
+        "role": "Lecturer",
+        "site": "CILACS",
         "coords": [
-            -6.9234,
-            107.7234
+            -7.687637659352755,
+            110.41830900636411
         ],
         "scores": {
-            "d1": 5,
-            "d2": 4,
-            "d3": 4,
-            "d4": 5,
-            "d5": 5,
-            "d6": 1,
-            "d7": 5,
-            "d8": 4,
-            "d9": 5,
-            "d10": 4,
-            "d11": 5
+            "d1": 2.0,
+            "d2": 1.5,
+            "d3": 2.0,
+            "d4": 1.5,
+            "d5": 2.0,
+            "d6": 2.5,
+            "d7": 2.0,
+            "d8": 2.5,
+            "d9": 2.0,
+            "d10": 1.5,
+            "d11": 2.0
         },
         "env": {
-            "noise": 55,
-            "temp": 28,
-            "pollution": 42
+            "noise": 85,
+            "temp": 31,
+            "pollution": 95
+        },
+        "submitted_at": "2026-01-25T02:19:51.559156",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 85,
+            "temp": 31,
+            "aqi": 95,
+            "grade": "D",
+            "label": "Bahaya"
         }
     },
     {
         "id": 13,
-        "name": "Tono Hermawan",
-        "role": "Farm Manager",
-        "site": "Cimenyan Agro Plantation",
+        "name": "Maya Indah",
+        "role": "Customer Service",
+        "site": "Department of Pharmacy",
         "coords": [
-            -6.8456,
-            107.6589
+            -7.687071114446657,
+            110.4129334303257
         ],
         "scores": {
-            "d1": 3,
-            "d2": 2,
-            "d3": 3,
-            "d4": 3,
-            "d5": 5,
-            "d6": 1,
-            "d7": 5,
-            "d8": 5,
-            "d9": 5,
-            "d10": 4,
-            "d11": 5
+            "d1": 4.5,
+            "d2": 4.5,
+            "d3": 4.0,
+            "d4": 4.5,
+            "d5": 4.0,
+            "d6": 4.5,
+            "d7": 4.5,
+            "d8": 4.0,
+            "d9": 4.5,
+            "d10": 4.5,
+            "d11": 4.0
         },
         "env": {
-            "noise": 48,
-            "temp": 22,
-            "pollution": 25
+            "noise": 41,
+            "temp": 23,
+            "pollution": 33
+        },
+        "submitted_at": "2026-01-23T02:19:51.559161",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 41,
+            "temp": 23,
+            "aqi": 33,
+            "grade": "B",
+            "label": "Aman"
         }
     },
     {
         "id": 14,
-        "name": "Yuni Setiawati",
-        "role": "Harvest Worker",
-        "site": "Cimenyan Agro Plantation",
+        "name": "Nanda Kusuma",
+        "role": "Student Staff",
+        "site": "Faculty of Civil Engineering and Planning",
         "coords": [
-            -6.846,
-            107.6595
+            -7.686592837886924,
+            110.41287947208868
         ],
         "scores": {
-            "d1": 5,
-            "d2": 5,
-            "d3": 4,
-            "d4": 5,
-            "d5": 4,
-            "d6": 1,
-            "d7": 5,
-            "d8": 4,
-            "d9": 4,
-            "d10": 5,
-            "d11": 5
+            "d1": 2.5,
+            "d2": 2.0,
+            "d3": 2.5,
+            "d4": 2.0,
+            "d5": 4.5,
+            "d6": 4.0,
+            "d7": 4.5,
+            "d8": 4.5,
+            "d9": 4.0,
+            "d10": 4.5,
+            "d11": 4.0
         },
         "env": {
-            "noise": 45,
-            "temp": 20,
-            "pollution": 20
+            "noise": 46,
+            "temp": 24,
+            "pollution": 37
+        },
+        "submitted_at": "2026-01-22T02:19:51.559165",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 46,
+            "temp": 24,
+            "aqi": 37,
+            "grade": "B",
+            "label": "Aman"
         }
     },
     {
         "id": 15,
-        "name": "Dedi Supriadi",
-        "role": "Tour Guide",
-        "site": "Lembang Highland Resort",
+        "name": "Oscar Putra",
+        "role": "Security",
+        "site": "Faculty of Mathematics & Natural Sciences",
         "coords": [
-            -6.8112,
-            107.6178
+            -7.687747067405415,
+            110.41319130117976
         ],
         "scores": {
-            "d1": 2,
-            "d2": 2,
-            "d3": 1,
-            "d4": 2,
-            "d5": 2,
-            "d6": 5,
-            "d7": 2,
-            "d8": 2,
-            "d9": 1,
-            "d10": 2,
-            "d11": 2
+            "d1": 4.0,
+            "d2": 4.5,
+            "d3": 4.0,
+            "d4": 2.5,
+            "d5": 2.0,
+            "d6": 2.5,
+            "d7": 2.0,
+            "d8": 2.5,
+            "d9": 4.0,
+            "d10": 2.5,
+            "d11": 4.0
         },
         "env": {
-            "noise": 58,
-            "temp": 19,
-            "pollution": 28
+            "noise": 53,
+            "temp": 27,
+            "pollution": 46
+        },
+        "submitted_at": "2026-01-20T02:19:51.559169",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 53,
+            "temp": 27,
+            "aqi": 46,
+            "grade": "C",
+            "label": "Waspada"
         }
     },
     {
-        "name": "ihsan",
-        "role": "operator printer",
-        "site": "Pit Alpha",
+        "id": 16,
+        "name": "Putri Amelia",
+        "role": "Cleaning Service",
+        "site": "Faculty of Islamic Studies",
         "coords": [
-            -7.6870996742848545,
-            110.41806093720486
+            -7.687610102600174,
+            110.41547394423598
+        ],
+        "scores": {
+            "d1": 2.0,
+            "d2": 1.5,
+            "d3": 2.0,
+            "d4": 2.5,
+            "d5": 2.0,
+            "d6": 1.5,
+            "d7": 2.0,
+            "d8": 2.5,
+            "d9": 2.0,
+            "d10": 2.5,
+            "d11": 2.0
+        },
+        "env": {
+            "noise": 87,
+            "temp": 33,
+            "pollution": 115
+        },
+        "submitted_at": "2026-01-30T02:19:51.559173",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 87,
+            "temp": 33,
+            "aqi": 115,
+            "grade": "D",
+            "label": "Bahaya"
+        }
+    },
+    {
+        "id": 17,
+        "name": "Qori Andini",
+        "role": "Lecturer",
+        "site": "Campus UII Main Library",
+        "coords": [
+            -7.68855874569197,
+            110.41559039408861
+        ],
+        "scores": {
+            "d1": 4.5,
+            "d2": 4.0,
+            "d3": 4.5,
+            "d4": 4.0,
+            "d5": 4.5,
+            "d6": 4.0,
+            "d7": 4.5,
+            "d8": 4.0,
+            "d9": 4.5,
+            "d10": 4.0,
+            "d11": 4.5
+        },
+        "env": {
+            "noise": 39,
+            "temp": 22,
+            "pollution": 29
+        },
+        "submitted_at": "2026-02-05T02:19:51.559179",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 39,
+            "temp": 22,
+            "aqi": 29,
+            "grade": "A",
+            "label": "Ideal"
+        }
+    },
+    {
+        "id": 18,
+        "name": "Rudi Hartono",
+        "role": "Student Staff",
+        "site": "Department of Communication Studies",
+        "coords": [
+            -7.686858194598831,
+            110.41356807679621
+        ],
+        "scores": {
+            "d1": 2.0,
+            "d2": 2.5,
+            "d3": 2.0,
+            "d4": 2.5,
+            "d5": 4.5,
+            "d6": 4.0,
+            "d7": 4.5,
+            "d8": 4.0,
+            "d9": 4.5,
+            "d10": 4.0,
+            "d11": 4.5
+        },
+        "env": {
+            "noise": 47,
+            "temp": 25,
+            "pollution": 34
+        },
+        "submitted_at": "2026-02-04T02:19:51.559184",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 47,
+            "temp": 25,
+            "aqi": 34,
+            "grade": "B",
+            "label": "Aman"
+        }
+    },
+    {
+        "id": 19,
+        "name": "Sari Dewi",
+        "role": "Customer Service",
+        "site": "Department of Electrical Engineering",
+        "coords": [
+            -7.686090355544182,
+            110.41075573619646
+        ],
+        "scores": {
+            "d1": 4.0,
+            "d2": 4.0,
+            "d3": 2.5,
+            "d4": 4.0,
+            "d5": 2.5,
+            "d6": 2.0,
+            "d7": 2.5,
+            "d8": 2.0,
+            "d9": 4.0,
+            "d10": 4.5,
+            "d11": 4.0
+        },
+        "env": {
+            "noise": 56,
+            "temp": 28,
+            "pollution": 50
+        },
+        "submitted_at": "2026-01-26T02:19:51.559188",
+        "sensor_at_submission": {
+            "timestamp": "10:30:00",
+            "noise": 56,
+            "temp": 28,
+            "aqi": 50,
+            "grade": "C",
+            "label": "Waspada"
+        }
+    },
+    {
+        "name": "raffry rizqullah",
+        "role": "Cleaning Service",
+        "site": "Faculty of Civil Engineering and Planning",
+        "coords": [
+            -7.68687942818354,
+            110.41290200011667
         ],
         "work_location": {
-            "latitude": -7.6870996742848545,
-            "longitude": 110.41806093720486,
-            "address": "kantor",
+            "latitude": -7.68687942818354,
+            "longitude": 110.41290200011667,
+            "address": "Faculty of Civil Engineering and Planning",
             "accuracy": 0.0,
-            "captured_at": "2026-02-10T11:45:44.779902",
-            "source": "manual"
+            "captured_at": "2026-02-12T02:49:31.407597",
+            "source": "dropdown"
         },
         "saved_locations": [],
         "scores": {
-            "d1": 3.0,
-            "d2": 3.0,
-            "d3": 3.0,
-            "d4": 3.0,
-            "d5": 5.0,
+            "d1": 1.0,
+            "d2": 1.0,
+            "d3": 1.0,
+            "d4": 1.0,
+            "d5": 1.0,
             "d6": 5.0,
+            "d7": 1.0,
+            "d8": 1.0,
+            "d9": 1.0,
+            "d10": 1.0,
+            "d11": 1.0
+        },
+        "env": {
+            "noise": 37.0,
+            "temp": 25.0,
+            "pollution": 45
+        },
+        "submitted_at": "2026-02-12T02:49:31.409357",
+        "sensor_at_submission": {
+            "timestamp": "02:49:31",
+            "noise": 37.0,
+            "temp": 25.0,
+            "aqi": 45,
+            "grade": "B",
+            "label": "Aman"
+        },
+        "id": 20
+    },
+    {
+        "name": "vector indexer",
+        "role": "Security",
+        "site": "Department of Pharmacy",
+        "coords": [
+            -7.6875484388986886,
+            110.41283220890736
+        ],
+        "work_location": {
+            "latitude": -7.6875484388986886,
+            "longitude": 110.41283220890736,
+            "address": "Department of Pharmacy",
+            "accuracy": 0.0,
+            "captured_at": "2026-02-12T02:51:29.651940",
+            "source": "dropdown"
+        },
+        "saved_locations": [],
+        "scores": {
+            "d1": 5.0,
+            "d2": 5.0,
+            "d3": 5.0,
+            "d4": 5.0,
+            "d5": 5.0,
+            "d6": 1.0,
             "d7": 5.0,
             "d8": 5.0,
             "d9": 5.0,
@@ -450,10 +779,19 @@
             "d11": 5.0
         },
         "env": {
-            "noise": 50,
-            "temp": 30,
-            "pollution": 20
+            "noise": 44.4,
+            "temp": 25.2,
+            "pollution": 42
         },
-        "id": 16
+        "submitted_at": "2026-02-12T02:51:29.653979",
+        "sensor_at_submission": {
+            "timestamp": "02:51:29",
+            "noise": 44.4,
+            "temp": 25.2,
+            "aqi": 42,
+            "grade": "B",
+            "label": "Aman"
+        },
+        "id": 21
     }
 ]
