@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, jsonify
+from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash
 import data_manager as dm
 import random
 import requests
@@ -7,10 +7,58 @@ from flask_socketio import SocketIO, emit
 import threading
 import time
 import math
+import json
+import os
+from functools import wraps
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'geovibes-secret-2026'
 socketio = SocketIO(app, cors_allowed_origins=["http://localhost:5000", "http://127.0.0.1:5000"])
+
+# ========================================
+# AUTHENTICATION SETUP
+# ========================================
+
+def load_users():
+    """Load users from JSON file"""
+    try:
+        with open('users.json', 'r') as f:
+            data = json.load(f)
+            return data.get('users', [])
+    except Exception as e:
+        print(f"Error loading users: {e}")
+        return []
+
+def get_user_by_username(username):
+    """Get user by username"""
+    users = load_users()
+    for user in users:
+        if user['username'].lower() == username.lower():
+            return user
+    return None
+
+def login_required(f):
+    """Decorator to require login for a route"""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            flash('Please log in to access this page.', 'warning')
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+def supervisor_required(f):
+    """Decorator to require supervisor role"""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            flash('Please log in to access this page.', 'warning')
+            return redirect(url_for('login'))
+        if session.get('role') != 'supervisor':
+            flash('Access denied. Supervisor privileges required.', 'danger')
+            return redirect(url_for('survey'))
+        return f(*args, **kwargs)
+    return decorated_function
 
 # ========================================
 # SENSOR SIMULATOR (Integrated from sensor_data.py)
@@ -76,33 +124,96 @@ stream_thread = None
 
 @app.route('/')
 def index():
-    return redirect(url_for('dashboard_supervisor'))
+    """Root route - redirect based on login status"""
+    if 'user_id' in session:
+        if session.get('role') == 'supervisor':
+            return redirect(url_for('dashboard_supervisor'))
+        else:
+            return redirect(url_for('survey'))
+    return redirect(url_for('login'))
 
-@app.route('/login')
+@app.route('/login', methods=['GET', 'POST'])
 def login():
-    """Login page"""
+    """Login page with authentication"""
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')
+        
+        if not username or not password:
+            flash('Please enter both username and password.', 'danger')
+            return render_template('login.html')
+        
+        user = get_user_by_username(username)
+        
+        if user and user['password'] == password:
+            # Login successful
+            session['user_id'] = user['id']
+            session['username'] = user['username']
+            session['name'] = user['name']
+            session['role'] = user['role']
+            session['position'] = user['position']
+            session['site'] = user['site']
+            
+            flash(f'Welcome, {user["name"]}!', 'success')
+            
+            # Redirect based on role
+            if user['role'] == 'supervisor':
+                return redirect(url_for('dashboard_supervisor'))
+            else:
+                return redirect(url_for('survey'))
+        else:
+            flash('Invalid username or password.', 'danger')
+            return render_template('login.html')
+    
+    # If already logged in, redirect to appropriate page
+    if 'user_id' in session:
+        if session.get('role') == 'supervisor':
+            return redirect(url_for('dashboard_supervisor'))
+        else:
+            return redirect(url_for('survey'))
+    
     return render_template('login.html')
 
+@app.route('/logout')
+def logout():
+    """Logout and clear session"""
+    session.clear()
+    flash('You have been logged out.', 'info')
+    return redirect(url_for('login'))
+
 @app.route('/survey')
+@login_required
 def survey():
     """Employee survey form page"""
-    return render_template('survey.html')
+    return render_template('survey.html', user=session)
+
+@app.route('/survey/complete')
+@login_required
+def survey_complete():
+    """Survey completion page with auto logout"""
+    return render_template('survey_complete.html', 
+                         name=session.get('name', 'User'),
+                         role=session.get('position', session.get('role', 'Staff')),
+                         site=session.get('site', 'Unknown'))
 
 @app.route('/dashboard')
+@login_required
 def dashboard():
     """Main SPA page - data will be loaded via AJAX"""
-    role = request.args.get('role', 'supervisor')
-    return render_template('dashboard.html', role=role)
+    role = request.args.get('role', session.get('role', 'supervisor'))
+    return render_template('dashboard.html', role=role, user=session)
 
 @app.route('/dashboard/supervisor')
+@supervisor_required
 def dashboard_supervisor():
     """Supervisor dashboard with map and stats"""
-    return render_template('dashboard_supervisor.html')
+    return render_template('dashboard_supervisor.html', user=session)
 
 @app.route('/employees')
+@supervisor_required
 def employees():
-    """Employee list with ERK details"""
-    return render_template('employees.html')
+    """Redirect to unified dashboard with ERK tab"""
+    return redirect(url_for('dashboard_supervisor') + '#erk')
 
 @app.route('/input', methods=['GET', 'POST'])
 def input_kuesioner():
@@ -138,16 +249,17 @@ def input_kuesioner():
         success, message, emp_id = dm.add_employee(new_employee)
         
         if success:
-            return redirect(url_for('dashboard', role='employee'))
+            return redirect(url_for('survey_complete'))
         else:
             return f"Error: {message}", 400
         
-    return render_template('form.html')
+    return redirect(url_for('survey'))
 
 @app.route('/sensor', methods=['GET'])
+@supervisor_required
 def sensor_monitor():
-    """Real-time sensor monitoring dashboard"""
-    return render_template('sensor_monitoring.html')
+    """Redirect to unified dashboard with sensor tab"""
+    return redirect(url_for('dashboard_supervisor') + '#sensor')
 
 @app.route('/sensor-legacy', methods=['GET', 'POST'])
 def sensor_sim():
@@ -288,7 +400,8 @@ def api_submit_form():
             return jsonify({
                 'success': True,
                 'message': 'Data kuesioner berhasil disimpan!',
-                'employee_id': emp_id
+                'employee_id': emp_id,
+                'redirect_url': url_for('survey_complete')
             })
         else:
             return jsonify({

@@ -1,0 +1,22 @@
+{
+    "users": [
+        {
+            "id": 1,
+            "username": "asep",
+            "password": "SupervisorPass1!",
+            "name": "Asep Setiawan",
+            "role": "supervisor",
+            "position": "Area Supervisor",
+            "site": "Site Kalimantan A"
+        },
+        {
+            "id": 2,
+            "username": "udin",
+            "password": "StaffPass1!",
+            "name": "Udin Santoso",
+            "role": "staff",
+            "position": "Mining Staff",
+            "site": "Site Kalimantan A"
+        }
+    ]
+}

@@ -455,5 +455,79 @@
             "pollution": 20
         },
         "id": 16
+    },
+    {
+        "name": "parzival pendragon",
+        "role": "Staff",
+        "site": "Surabaya Branch",
+        "coords": [
+            -7.686493,
+            110.410795
+        ],
+        "work_location": {
+            "latitude": -7.686493,
+            "longitude": 110.410795,
+            "address": "Manual: -7.686493, 110.410795",
+            "accuracy": 0.0,
+            "captured_at": "2026-02-11T23:59:34.958029",
+            "source": "manual"
+        },
+        "saved_locations": [],
+        "scores": {
+            "d1": 3.0,
+            "d2": 3.0,
+            "d3": 3.0,
+            "d4": 3.0,
+            "d5": 3.0,
+            "d6": 3.0,
+            "d7": 3.0,
+            "d8": 3.0,
+            "d9": 3.0,
+            "d10": 3.0,
+            "d11": 3.0
+        },
+        "env": {
+            "noise": 50,
+            "temp": 30,
+            "pollution": 20
+        },
+        "id": 17
+    },
+    {
+        "name": "asep saepullah",
+        "role": "Staff",
+        "site": "Surabaya Branch",
+        "coords": [
+            -7.686472,
+            110.410708
+        ],
+        "work_location": {
+            "latitude": -7.686472,
+            "longitude": 110.410708,
+            "address": "Manual: -7.686472, 110.410708",
+            "accuracy": 0.0,
+            "captured_at": "2026-02-12T00:04:12.333627",
+            "source": "manual"
+        },
+        "saved_locations": [],
+        "scores": {
+            "d1": 5.0,
+            "d2": 5.0,
+            "d3": 5.0,
+            "d4": 5.0,
+            "d5": 5.0,
+            "d6": 5.0,
+            "d7": 5.0,
+            "d8": 5.0,
+            "d9": 5.0,
+            "d10": 5.0,
+            "d11": 5.0
+        },
+        "env": {
+            "noise": 50,
+            "temp": 30,
+            "pollution": 20
+        },
+        "id": 18
     }
 ]

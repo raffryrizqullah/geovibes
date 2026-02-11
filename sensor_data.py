@@ -5,47 +5,53 @@ import datetime
 
 class SensorSimulator:
     def __init__(self):
-        # Inisialisasi nilai awal
-        self.temp_base = 26.0  # Suhu dasar
-        self.aqi_current = 45  # AQI awal
+        # Inisialisasi nilai awal (realistis untuk office environment)
+        self.temp_base = 25.0  # Suhu dasar (comfortable)
+        self.aqi_current = 45  # AQI awal (Good)
         self.tick = 0          # Penanda waktu untuk gelombang sinus
 
     def get_noise(self):
         """
-        Noise: Biasanya stabil di 30-50dB, tapi ada peluang 10% 
-        terjadi lonjakan (spike) suara keras tiba-tiba.
+        Noise: Stabil di 35-55dB dengan variasi kecil.
+        Spike sangat jarang (2%) dan tidak terlalu ekstrem untuk chart yang lebih rapi.
         """
-        base_noise = random.uniform(35.0, 45.0) # Suara latar belakang (AC, angin)
+        base_noise = random.uniform(38.0, 48.0) # Suara latar belakang normal
         
-        # Logika Spike: 10% kemungkinan ada suara keras (klakson, teriakan)
-        if random.random() < 0.10: 
-            spike = random.uniform(20.0, 40.0) # Tambahan suara keras
+        # Logika Spike: 2% kemungkinan ada suara keras (sangat jarang)
+        if random.random() < 0.02: 
+            spike = random.uniform(10.0, 20.0) # Tambahan suara keras (moderate)
             return round(base_noise + spike, 1)
         else:
-            return round(base_noise, 1)
+            # Variasi kecil saja untuk chart yang smooth
+            variation = random.uniform(-3.0, 5.0)
+            return round(base_noise + variation, 1)
 
     def get_temperature(self):
         """
-        Suhu: Menggunakan Gelombang Sinus (Sine Wave) agar naik turunnya halus.
-        Ditambah sedikit 'jitter' (gangguan kecil) agar tidak terlalu sempurna.
+        Suhu: Menggunakan Gelombang Sinus dengan amplitudo kecil agar chart terlihat smooth.
+        Rentang 23-28°C (comfortable office temperature).
         """
-        self.tick += 0.1
-        # Pola gelombang halus + variasi acak kecil
-        variation = math.sin(self.tick) * 2  # Akan bergerak naik turun sejauh 2 derajat
-        jitter = random.uniform(-0.2, 0.2)   # Variasi desimal kecil
+        self.tick += 0.05  # Lebih lambat untuk perubahan yang lebih gradual
+        # Pola gelombang sangat halus (amplitudo 1.5 derajat)
+        variation = math.sin(self.tick) * 1.5
+        jitter = random.uniform(-0.1, 0.1)   # Jitter sangat kecil
         
-        return round(self.temp_base + variation + jitter, 1)
+        # Clamp ke rentang 23-28°C
+        temp = self.temp_base + variation + jitter
+        temp = max(23, min(28, temp))
+        
+        return round(temp, 1)
 
     def get_aqi(self):
         """
-        AQI: Random Walk. Nilai baru bergantung pada nilai sebelumnya.
-        Tidak bisa berubah drastis dalam sekejap.
+        AQI: Random Walk dengan perubahan yang lebih halus.
+        Rentang 20-80 (Good to Moderate) untuk simulasi yang realistis.
         """
-        change = random.randint(-3, 5) # Cenderung naik sedikit (polusi numpuk)
+        change = random.randint(-5, 5) # Perubahan lebih kecil dan seimbang
         self.aqi_current += change
 
-        # Jaga agar AQI tidak minus dan tidak lebih dari 500
-        self.aqi_current = max(0, min(500, self.aqi_current))
+        # Jaga agar AQI dalam rentang 20-100 (realistis untuk indoor office)
+        self.aqi_current = max(20, min(100, self.aqi_current))
         
         return self.aqi_current
 

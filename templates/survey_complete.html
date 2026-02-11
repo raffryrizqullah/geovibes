@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terima Kasih - Geo-Vibes Profile</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13ec5b",
+                        "primary-dark": "#0fb946",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#102216",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1a3322",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background-color: #334155;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-100 font-display antialiased min-h-screen flex flex-col">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-50 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-16 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-primary/30">
+                        G
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">Geo-Vibes Profile</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full">
+            <!-- Success Card -->
+            <div class="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+                <!-- Top Decoration -->
+                <div class="bg-primary/10 dark:bg-primary/5 p-8 text-center relative overflow-hidden">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-32 h-32 bg-primary/20 rounded-full pulse-ring"></div>
+                        <div class="w-24 h-24 bg-primary/30 rounded-full pulse-ring" style="animation-delay: 0.5s;"></div>
+                    </div>
+                    <div class="relative z-10">
+                        <div class="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto shadow-lg shadow-primary/40">
+                            <span class="material-icons text-white text-4xl">check</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="p-8 text-center">
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                        Terima Kasih!
+                    </h1>
+                    <p class="text-gray-600 dark:text-gray-400 mb-6">
+                        Profil karyawan Anda telah berhasil disimpan.
+                    </p>
+
+                    <!-- Employee Info -->
+                    <div class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="material-icons text-primary">person</span>
+                            <span class="font-medium text-gray-900 dark:text-white">{{ name }}</span>
+                        </div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="material-icons text-primary">badge</span>
+                            <span class="text-gray-600 dark:text-gray-400">{{ role }}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="material-icons text-primary">location_on</span>
+                            <span class="text-gray-600 dark:text-gray-400">{{ site }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Timer Section -->
+                    <div class="border-t border-gray-100 dark:border-gray-700 pt-6">
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                            Anda akan otomatis logout dalam:
+                        </p>
+                        <div class="flex items-center justify-center gap-2">
+                            <div class="w-16 h-16 bg-primary/10 dark:bg-primary/20 rounded-xl flex items-center justify-center">
+                                <span id="countdown" class="text-3xl font-bold text-primary">5</span>
+                            </div>
+                            <span class="text-gray-500 dark:text-gray-400">detik</span>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="mt-4 w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                            <div id="timer-bar" class="h-full bg-primary w-full transition-all duration-1000 ease-linear"></div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Logout Button -->
+                    <div class="mt-6">
+                        <a href="{{ url_for('logout') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg shadow-lg shadow-primary/30 transition-all transform hover:-translate-y-0.5">
+                            <span class="material-icons text-sm">logout</span>
+                            Logout Sekarang
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <p class="text-center text-sm text-gray-500 dark:text-gray-400 mt-8">
+                Geo-Vibes Profile © 2024. All data is confidential.
+            </p>
+        </div>
+    </main>
+
+    <script>
+        let seconds = 5;
+        const countdownEl = document.getElementById('countdown');
+        const timerBarEl = document.getElementById('timer-bar');
+
+        const timer = setInterval(() => {
+            seconds--;
+            countdownEl.textContent = seconds;
+            
+            // Update progress bar
+            const percentage = (seconds / 5) * 100;
+            timerBarEl.style.width = percentage + '%';
+
+            if (seconds <= 0) {
+                clearInterval(timer);
+                window.location.href = "{{ url_for('logout') }}";
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

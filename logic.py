@@ -1,11 +1,24 @@
 from constants import (
+    # Environmental Grade Thresholds
+    TEMP_GRADE_A_MIN, TEMP_GRADE_A_MAX,
+    TEMP_GRADE_B_MIN, TEMP_GRADE_B_MAX,
+    TEMP_GRADE_C_MIN, TEMP_GRADE_C_MAX,
+    TEMP_GRADE_D_MIN,
+    NOISE_GRADE_A_MAX, NOISE_GRADE_B_MIN, NOISE_GRADE_B_MAX,
+    NOISE_GRADE_C_MIN, NOISE_GRADE_C_MAX, NOISE_GRADE_D_MIN,
+    AQI_GRADE_A_MAX, AQI_GRADE_B_MIN, AQI_GRADE_B_MAX,
+    AQI_GRADE_C_MIN, AQI_GRADE_C_MAX, AQI_GRADE_D_MIN,
+    GRADE_LABELS, GRADE_COLORS,
+    # Legacy thresholds
     NOISE_THRESHOLD_DB,
     TEMP_THRESHOLD_CELSIUS,
     POLLUTION_THRESHOLD_AQI,
+    # Psychological thresholds
     PILLAR_E_THRESHOLD,
     PILLAR_R_THRESHOLD,
     PILLAR_K_THRESHOLD,
     PILLAR_R_URGENT_THRESHOLD,
+    # Wellbeing thresholds
     WELLBEING_EXCELLENT_THRESHOLD,
     WELLBEING_GOOD_THRESHOLD,
     WELLBEING_FAIR_THRESHOLD
@@ -279,6 +292,114 @@ def assess_environmental_risk(env_data: dict) -> list:
     return alerts
 
 
+# ========================================
+# ENVIRONMENTAL GRADE CALCULATIONS
+# ========================================
+
+def calculate_sensor_grade(temp: float, noise: float, aqi: float) -> dict:
+    """
+    Calculate environmental grade based on sensor readings.
+    
+    Grade System:
+    A (Ideal): Temp 18-22°C, Noise <60 dBA, AQI 0-50
+    B (Safe): Temp 23-25°C, Noise 60-74 dBA, AQI 51-75
+    C (Warning): Temp 26-29°C, Noise 75-84 dBA, AQI 76-99
+    D (Danger): Temp ≥30°C, Noise ≥85 dBA, AQI ≥100
+    
+    The overall grade is the WORST grade among all three sensors.
+    
+    Args:
+        temp: Temperature in °C
+        noise: Noise level in dBA
+        aqi: Air Quality Index
+        
+    Returns:
+        dict: {
+            'grade': 'A'|'B'|'C'|'D',
+            'label': str,
+            'color': str,
+            'scores': {
+                'temp': {'value': float, 'grade': str},
+                'noise': {'value': float, 'grade': str},
+                'aqi': {'value': float, 'grade': str}
+            }
+        }
+    """
+    # Calculate individual sensor grades
+    temp_grade = _get_temp_grade(temp)
+    noise_grade = _get_noise_grade(noise)
+    aqi_grade = _get_aqi_grade(aqi)
+    
+    # Overall grade is the WORST (highest letter) among all sensors
+    grades = [temp_grade, noise_grade, aqi_grade]
+    overall_grade = max(grades)  # D > C > B > A
+    
+    return {
+        'grade': overall_grade,
+        'label': GRADE_LABELS.get(overall_grade, 'Unknown'),
+        'color': GRADE_COLORS.get(overall_grade, '#999999'),
+        'scores': {
+            'temp': {'value': round(temp, 1), 'grade': temp_grade},
+            'noise': {'value': round(noise, 1), 'grade': noise_grade},
+            'aqi': {'value': round(aqi), 'grade': aqi_grade}
+        }
+    }
+
+
+def _get_temp_grade(temp: float) -> str:
+    """Get grade for temperature. Using < and >= to avoid gaps.
+    
+    A: >=18 AND <23 (18-22.99)
+    B: >=23 AND <26 (23-25.99)
+    C: >=26 AND <30 (26-29.99)
+    D: <18 OR >=30
+    """
+    if temp >= TEMP_GRADE_A_MIN and temp < TEMP_GRADE_A_MAX:
+        return 'A'
+    elif temp >= TEMP_GRADE_B_MIN and temp < TEMP_GRADE_B_MAX:
+        return 'B'
+    elif temp >= TEMP_GRADE_C_MIN and temp < TEMP_GRADE_C_MAX:
+        return 'C'
+    else:
+        return 'D'  # temp < 18 or temp >= 30
+
+
+def _get_noise_grade(noise: float) -> str:
+    """Get grade for noise level. Using < and >= to avoid gaps.
+    
+    A: <60
+    B: >=60 AND <75 (60-74.99)
+    C: >=75 AND <85 (75-84.99)
+    D: >=85
+    """
+    if noise < NOISE_GRADE_A_MAX:
+        return 'A'
+    elif noise >= NOISE_GRADE_B_MIN and noise < NOISE_GRADE_B_MAX:
+        return 'B'
+    elif noise >= NOISE_GRADE_C_MIN and noise < NOISE_GRADE_C_MAX:
+        return 'C'
+    else:
+        return 'D'  # noise >= 85
+
+
+def _get_aqi_grade(aqi: float) -> str:
+    """Get grade for AQI. Using < and >= to avoid gaps.
+    
+    A: <51 (0-50.99)
+    B: >=51 AND <76 (51-75.99)
+    C: >=76 AND <100 (76-99.99)
+    D: >=100
+    """
+    if aqi < AQI_GRADE_A_MAX:
+        return 'A'
+    elif aqi >= AQI_GRADE_B_MIN and aqi < AQI_GRADE_B_MAX:
+        return 'B'
+    elif aqi >= AQI_GRADE_C_MIN and aqi < AQI_GRADE_C_MAX:
+        return 'C'
+    else:
+        return 'D'  # aqi >= 100
+
+
 def calculate_overall_wellbeing(e: float, r: float, k: float) -> dict:
     """
     Calculate overall well-being score dari E-R-K pillars.
@@ -389,6 +510,13 @@ def process_employee_data(employee: dict) -> dict:
     env_alerts = assess_environmental_risk(env)
     all_alerts = psych_alerts + env_alerts
     
+    # Calculate Environmental Sensor Grade
+    sensor_grade = calculate_sensor_grade(
+        env.get('temp', 25),
+        env.get('noise', 50),
+        env.get('pollution', 30)
+    )
+    
     # Build enriched result
     return {
         'id': employee.get('id'),
@@ -406,5 +534,6 @@ def process_employee_data(employee: dict) -> dict:
         'wellbeing': wellbeing,
         'alerts': all_alerts,
         'has_risk': len(all_alerts) > 0,
-        'env': env
+        'env': env,
+        'sensor_grade': sensor_grade
     }

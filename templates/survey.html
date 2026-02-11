@@ -53,6 +53,18 @@
     </style>
 </head>
 <body class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-100 font-display antialiased min-h-screen flex flex-col">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="fixed top-20 right-4 z-50 space-y-2">
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-lg shadow-lg text-sm font-medium max-w-sm {% if category == 'success' %}bg-green-100 text-green-800 dark:bg-green-900/90 dark:text-green-400{% elif category == 'danger' %}bg-red-100 text-red-800 dark:bg-red-900/90 dark:text-red-400{% elif category == 'warning' %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900/90 dark:text-yellow-400{% else %}bg-blue-100 text-blue-800 dark:bg-blue-900/90 dark:text-blue-400{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
     <!-- Sticky Header & Progress Bar -->
     <header class="sticky top-0 z-50 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -64,11 +76,14 @@
                     <span class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">Geo-Vibes Profile</span>
                 </div>
                 <div class="flex items-center gap-4">
-                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400 hidden sm:block">Completing Profile</span>
-                    <div class="w-32 sm:w-64 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400 hidden sm:block">{{ user.name }} ({{ user.position }})</span>
+                    <div class="w-32 sm:w-48 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                         <div class="h-full bg-primary w-[0%]" id="progress-bar"></div>
                     </div>
                     <span class="text-sm font-bold text-primary" id="progress-text">0%</span>
+                    <a href="{{ url_for('logout') }}" class="text-gray-400 hover:text-primary transition-colors ml-2" title="Logout">
+                        <span class="material-symbols-outlined">logout</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -131,23 +146,64 @@
                             </h3>
                             <span class="text-xs text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">Wajib Diisi</span>
                         </div>
-                        <div class="grid grid-cols-2 gap-4 mb-4">
-                            <div>
-                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Latitude</label>
-                                <input class="block w-full text-sm bg-gray-100 dark:bg-gray-800 border-transparent rounded-lg text-gray-500 cursor-not-allowed" readonly="" type="text" id="latitude-display" value="-6.2088"/>
-                                <input type="hidden" name="work_latitude" id="work_latitude" value="-6.2088"/>
+                        
+                        <!-- Mode GPS (Default) -->
+                        <div id="gps-mode">
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Latitude</label>
+                                    <input class="block w-full text-sm bg-gray-100 dark:bg-gray-800 border-transparent rounded-lg text-gray-500 cursor-not-allowed" readonly="" type="text" id="latitude-display" value="-6.2088"/>
+                                    <input type="hidden" name="work_latitude" id="work_latitude" value="-6.2088"/>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Longitude</label>
+                                    <input class="block w-full text-sm bg-gray-100 dark:bg-gray-800 border-transparent rounded-lg text-gray-500 cursor-not-allowed" readonly="" type="text" id="longitude-display" value="106.8456"/>
+                                    <input type="hidden" name="work_longitude" id="work_longitude" value="106.8456"/>
+                                </div>
                             </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Longitude</label>
-                                <input class="block w-full text-sm bg-gray-100 dark:bg-gray-800 border-transparent rounded-lg text-gray-500 cursor-not-allowed" readonly="" type="text" id="longitude-display" value="106.8456"/>
-                                <input type="hidden" name="work_longitude" id="work_longitude" value="106.8456"/>
-                            </div>
+                            <button type="button" onclick="getLocation()" class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 group">
+                                <span class="material-icons text-white mr-2 text-sm group-hover:animate-bounce">my_location</span>
+                                Ambil Lokasi Saat Ini
+                            </button>
+                            <p class="mt-2 text-xs text-center text-gray-400 dark:text-gray-500">
+                                Pastikan izin lokasi browser Anda aktif. 
+                                <button type="button" onclick="toggleLocationMode('manual')" class="text-primary hover:text-primary-dark underline font-medium">input manual</button>
+                            </p>
                         </div>
-                        <button type="button" onclick="getLocation()" class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 group">
-                            <span class="material-icons text-white mr-2 text-sm group-hover:animate-bounce">my_location</span>
-                            Ambil Lokasi Saat Ini
-                        </button>
-                        <p class="mt-2 text-xs text-center text-gray-400 dark:text-gray-500">Pastikan izin lokasi browser Anda aktif.</p>
+                        
+                        <!-- Mode Manual (Hidden by default) -->
+                        <div id="manual-mode" class="hidden">
+                            <div class="space-y-4 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Latitude</label>
+                                    <input type="number" step="any" id="manual-latitude" placeholder="Contoh: -6.2088" 
+                                        class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 dark:bg-background-dark dark:text-white rounded-lg py-3"
+                                        onchange="updateManualLocation()"/>
+                                    <p class="text-xs text-gray-500 mt-1">Format: -6.2088 (gunakan titik)</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Longitude</label>
+                                    <input type="number" step="any" id="manual-longitude" placeholder="Contoh: 106.8456" 
+                                        class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 dark:bg-background-dark dark:text-white rounded-lg py-3"
+                                        onchange="updateManualLocation()"/>
+                                    <p class="text-xs text-gray-500 mt-1">Format: 106.8456 (gunakan titik)</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="updateManualLocation()" class="flex-1 flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none transition-all duration-200">
+                                    <span class="material-icons text-white mr-2 text-sm">check</span>
+                                    Simpan Koordinat
+                                </button>
+                                <button type="button" onclick="toggleLocationMode('gps')" class="flex-1 flex justify-center items-center py-3 px-4 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-transparent hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none transition-all duration-200">
+                                    <span class="material-icons text-gray-500 mr-2 text-sm">my_location</span>
+                                    Gunakan GPS
+                                </button>
+                            </div>
+                            <p class="mt-2 text-xs text-center text-gray-400 dark:text-gray-500">
+                                <span id="manual-status">Masukkan koordinat manual.</span>
+                            </p>
+                        </div>
+                        
                         <input type="hidden" name="work_address" id="work_address" value=""/>
                         <input type="hidden" name="work_accuracy" id="work_accuracy" value=""/>
                         <input type="hidden" name="work_source" id="work_source" value="gps"/>
@@ -159,93 +215,48 @@
             <section aria-labelledby="survey-heading">
                 <div class="mb-8">
                     <h2 class="text-3xl font-bold text-gray-900 dark:text-white" id="survey-heading">Survey Profil</h2>
-                    <p class="text-lg text-gray-500 dark:text-gray-400 mt-2">Mohon isi kuesioner berikut sesuai dengan kondisi yang Anda rasakan.</p>
+                    <p class="text-lg text-gray-500 dark:text-gray-400 mt-2">Mohon isi kuesioner berikut sesuai dengan kondisi yang Anda rasakan di lokasi kerja.</p>
                     <div class="flex items-center gap-4 mt-4 text-sm text-gray-500">
                         <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gray-300"></span> 1 = Sangat Tidak Setuju</span>
                         <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary"></span> 5 = Sangat Setuju</span>
                     </div>
                 </div>
                 
-                <div class="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
-                    <!-- Pillar 1: Energi -->
-                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden flex flex-col h-full">
-                        <div class="bg-primary/10 dark:bg-primary/5 p-6 border-b border-primary/10">
+                <div class="space-y-6">
+                    <!-- D1 | Subjective Importance of Work -->
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="bg-primary/10 dark:bg-primary/5 p-4 border-b border-primary/10">
                             <div class="flex items-center gap-3">
-                                <span class="p-2 bg-white dark:bg-background-dark rounded-lg text-primary shadow-sm">
-                                    <span class="material-icons">bolt</span>
-                                </span>
-                                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Energi</h3>
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">D1</span>
+                                <span class="text-gray-400">|</span>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Subjective Importance of Work</h3>
                             </div>
                         </div>
-                        <div class="p-6 space-y-8 flex-grow">
-                            <!-- Q1 -->
+                        <div class="p-6 space-y-6">
                             <div class="space-y-3">
-                                <div class="flex justify-between items-baseline">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">D1</span>
-                                </div>
-                                <p class="text-gray-800 dark:text-gray-200 font-medium">Saya merasa penuh semangat setiap kali memulai hari kerja.</p>
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">1. Bagi saya, menjaga operasional di lokasi ini adalah prioritas utama dalam hidup saya.</p>
                                 <div class="flex justify-between items-center pt-2 px-1">
                                     <span class="text-xs text-gray-400">1</span>
                                     <div class="flex gap-3 sm:gap-4">
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1" type="radio" value="1" required/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1" type="radio" value="2"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1" type="radio" value="3"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1" type="radio" value="4"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1" type="radio" value="5"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1_1" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1_1" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1_1" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1_1" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1_1" type="radio" value="5"/></label>
                                     </div>
                                     <span class="text-xs text-gray-400">5</span>
                                 </div>
                             </div>
-                            <!-- Q2 -->
-                            <div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
-                                <div class="flex justify-between items-baseline">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">D2</span>
-                                </div>
-                                <p class="text-gray-800 dark:text-gray-200 font-medium">Beban kerja fisik saya saat ini masih dalam batas wajar.</p>
+                            <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">2. Saya merasa peran saya di lokasi kerja ini memberikan kontribusi besar bagi masyarakat.</p>
                                 <div class="flex justify-between items-center pt-2 px-1">
                                     <span class="text-xs text-gray-400">1</span>
                                     <div class="flex gap-3 sm:gap-4">
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2" type="radio" value="1" required/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2" type="radio" value="2"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2" type="radio" value="3"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2" type="radio" value="4"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2" type="radio" value="5"/></label>
-                                    </div>
-                                    <span class="text-xs text-gray-400">5</span>
-                                </div>
-                            </div>
-                            <!-- Q3 -->
-                            <div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
-                                <div class="flex justify-between items-baseline">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">D3</span>
-                                </div>
-                                <p class="text-gray-800 dark:text-gray-200 font-medium">Saya memiliki waktu istirahat yang cukup di sela pekerjaan.</p>
-                                <div class="flex justify-between items-center pt-2 px-1">
-                                    <span class="text-xs text-gray-400">1</span>
-                                    <div class="flex gap-3 sm:gap-4">
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3" type="radio" value="1" required/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3" type="radio" value="2"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3" type="radio" value="3"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3" type="radio" value="4"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3" type="radio" value="5"/></label>
-                                    </div>
-                                    <span class="text-xs text-gray-400">5</span>
-                                </div>
-                            </div>
-                            <!-- Q4 -->
-                            <div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
-                                <div class="flex justify-between items-baseline">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">D4</span>
-                                </div>
-                                <p class="text-gray-800 dark:text-gray-200 font-medium">Saya jarang merasa kelelahan yang berlebihan setelah bekerja.</p>
-                                <div class="flex justify-between items-center pt-2 px-1">
-                                    <span class="text-xs text-gray-400">1</span>
-                                    <div class="flex gap-3 sm:gap-4">
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4" type="radio" value="1" required/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4" type="radio" value="2"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4" type="radio" value="3"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4" type="radio" value="4"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4" type="radio" value="5"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1_2" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1_2" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1_2" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1_2" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d1_2" type="radio" value="5"/></label>
                                     </div>
                                     <span class="text-xs text-gray-400">5</span>
                                 </div>
@@ -253,85 +264,40 @@
                         </div>
                     </div>
 
-                    <!-- Pillar 2: Resiliensi -->
-                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden flex flex-col h-full">
-                        <div class="bg-primary/10 dark:bg-primary/5 p-6 border-b border-primary/10">
+                    <!-- D2 | Work-related Ambition -->
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="bg-primary/10 dark:bg-primary/5 p-4 border-b border-primary/10">
                             <div class="flex items-center gap-3">
-                                <span class="p-2 bg-white dark:bg-background-dark rounded-lg text-primary shadow-sm">
-                                    <span class="material-icons">psychology</span>
-                                </span>
-                                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Resiliensi</h3>
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">D2</span>
+                                <span class="text-gray-400">|</span>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Work-related Ambition</h3>
                             </div>
                         </div>
-                        <div class="p-6 space-y-8 flex-grow">
-                            <!-- Q5 -->
+                        <div class="p-6 space-y-6">
                             <div class="space-y-3">
-                                <div class="flex justify-between items-baseline">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">D5</span>
-                                </div>
-                                <p class="text-gray-800 dark:text-gray-200 font-medium">Saya mampu tetap tenang saat menghadapi tekanan kerja.</p>
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">3. Saya bertekad untuk menjadi tenaga ahli paling kompeten di wilayah operasional ini.</p>
                                 <div class="flex justify-between items-center pt-2 px-1">
                                     <span class="text-xs text-gray-400">1</span>
                                     <div class="flex gap-3 sm:gap-4">
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5" type="radio" value="1" required/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5" type="radio" value="2"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5" type="radio" value="3"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5" type="radio" value="4"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5" type="radio" value="5"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2_1" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2_1" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2_1" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2_1" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2_1" type="radio" value="5"/></label>
                                     </div>
                                     <span class="text-xs text-gray-400">5</span>
                                 </div>
                             </div>
-                            <!-- Q6 -->
-                            <div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
-                                <div class="flex justify-between items-baseline">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">D6</span>
-                                </div>
-                                <p class="text-gray-800 dark:text-gray-200 font-medium">Saya dapat bangkit kembali dengan cepat setelah mengalami kegagalan.</p>
+                            <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">4. Saya memiliki target karir yang jelas selama saya ditugaskan di unit ini.</p>
                                 <div class="flex justify-between items-center pt-2 px-1">
                                     <span class="text-xs text-gray-400">1</span>
                                     <div class="flex gap-3 sm:gap-4">
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6" type="radio" value="1" required/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6" type="radio" value="2"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6" type="radio" value="3"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6" type="radio" value="4"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6" type="radio" value="5"/></label>
-                                    </div>
-                                    <span class="text-xs text-gray-400">5</span>
-                                </div>
-                            </div>
-                            <!-- Q7 -->
-                            <div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
-                                <div class="flex justify-between items-baseline">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">D7</span>
-                                </div>
-                                <p class="text-gray-800 dark:text-gray-200 font-medium">Saya melihat masalah sebagai tantangan yang harus diselesaikan.</p>
-                                <div class="flex justify-between items-center pt-2 px-1">
-                                    <span class="text-xs text-gray-400">1</span>
-                                    <div class="flex gap-3 sm:gap-4">
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7" type="radio" value="1" required/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7" type="radio" value="2"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7" type="radio" value="3"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7" type="radio" value="4"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7" type="radio" value="5"/></label>
-                                    </div>
-                                    <span class="text-xs text-gray-400">5</span>
-                                </div>
-                            </div>
-                            <!-- Q8 -->
-                            <div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
-                                <div class="flex justify-between items-baseline">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">D8</span>
-                                </div>
-                                <p class="text-gray-800 dark:text-gray-200 font-medium">Saya percaya diri dengan kemampuan saya dalam menyelesaikan tugas.</p>
-                                <div class="flex justify-between items-center pt-2 px-1">
-                                    <span class="text-xs text-gray-400">1</span>
-                                    <div class="flex gap-3 sm:gap-4">
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8" type="radio" value="1" required/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8" type="radio" value="2"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8" type="radio" value="3"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8" type="radio" value="4"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8" type="radio" value="5"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2_2" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2_2" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2_2" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2_2" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d2_2" type="radio" value="5"/></label>
                                     </div>
                                     <span class="text-xs text-gray-400">5</span>
                                 </div>
@@ -339,67 +305,368 @@
                         </div>
                     </div>
 
-                    <!-- Pillar 3: Kepuasan -->
-                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden flex flex-col h-full">
-                        <div class="bg-primary/10 dark:bg-primary/5 p-6 border-b border-primary/10">
+                    <!-- D3 | Willingness to Work until Exhausted -->
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="bg-primary/10 dark:bg-primary/5 p-4 border-b border-primary/10">
                             <div class="flex items-center gap-3">
-                                <span class="p-2 bg-white dark:bg-background-dark rounded-lg text-primary shadow-sm">
-                                    <span class="material-icons">sentiment_satisfied_alt</span>
-                                </span>
-                                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Kepuasan</h3>
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">D3</span>
+                                <span class="text-gray-400">|</span>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Willingness to Work until Exhausted</h3>
                             </div>
                         </div>
-                        <div class="p-6 space-y-8 flex-grow">
-                            <!-- Q9 -->
+                        <div class="p-6 space-y-6">
                             <div class="space-y-3">
-                                <div class="flex justify-between items-baseline">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">D9</span>
-                                </div>
-                                <p class="text-gray-800 dark:text-gray-200 font-medium">Saya merasa dihargai di tempat kerja saya saat ini.</p>
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">5. Saya seringkali mengabaikan rasa lelah demi memastikan target produksi di lapangan tercapai.</p>
                                 <div class="flex justify-between items-center pt-2 px-1">
                                     <span class="text-xs text-gray-400">1</span>
                                     <div class="flex gap-3 sm:gap-4">
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9" type="radio" value="1" required/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9" type="radio" value="2"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9" type="radio" value="3"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9" type="radio" value="4"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9" type="radio" value="5"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3_1" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3_1" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3_1" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3_1" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3_1" type="radio" value="5"/></label>
                                     </div>
                                     <span class="text-xs text-gray-400">5</span>
                                 </div>
                             </div>
-                            <!-- Q10 -->
-                            <div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
-                                <div class="flex justify-between items-baseline">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">D10</span>
-                                </div>
-                                <p class="text-gray-800 dark:text-gray-200 font-medium">Saya puas dengan keseimbangan antara pekerjaan dan kehidupan pribadi.</p>
+                            <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">6. Saya bersedia mencurahkan seluruh tenaga saya untuk mengatasi kendala teknis di lokasi ini.</p>
                                 <div class="flex justify-between items-center pt-2 px-1">
                                     <span class="text-xs text-gray-400">1</span>
                                     <div class="flex gap-3 sm:gap-4">
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10" type="radio" value="1" required/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10" type="radio" value="2"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10" type="radio" value="3"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10" type="radio" value="4"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10" type="radio" value="5"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3_2" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3_2" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3_2" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3_2" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d3_2" type="radio" value="5"/></label>
                                     </div>
                                     <span class="text-xs text-gray-400">5</span>
                                 </div>
                             </div>
-                            <!-- Q11 -->
-                            <div class="space-y-3 pt-6 border-t border-gray-100 dark:border-gray-700">
-                                <div class="flex justify-between items-baseline">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">D11</span>
-                                </div>
-                                <p class="text-gray-800 dark:text-gray-200 font-medium">Saya akan merekomendasikan perusahaan ini sebagai tempat kerja yang baik.</p>
+                        </div>
+                    </div>
+
+                    <!-- D4 | Striving for Perfection -->
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="bg-primary/10 dark:bg-primary/5 p-4 border-b border-primary/10">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">D4</span>
+                                <span class="text-gray-400">|</span>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Striving for Perfection</h3>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <div class="space-y-3">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">7. Saya sangat teliti memastikan setiap parameter teknis di lapangan sesuai dengan standar prosedur.</p>
                                 <div class="flex justify-between items-center pt-2 px-1">
                                     <span class="text-xs text-gray-400">1</span>
                                     <div class="flex gap-3 sm:gap-4">
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11" type="radio" value="1" required/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11" type="radio" value="2"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11" type="radio" value="3"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11" type="radio" value="4"/></label>
-                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11" type="radio" value="5"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4_1" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4_1" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4_1" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4_1" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4_1" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">8. Bagi saya, tidak boleh ada kesalahan sekecil apa pun dalam pelaporan data di unit kerja ini.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4_2" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4_2" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4_2" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4_2" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d4_2" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- D5 | Distancing Ability -->
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="bg-primary/10 dark:bg-primary/5 p-4 border-b border-primary/10">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">D5</span>
+                                <span class="text-gray-400">|</span>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Distancing Ability</h3>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <div class="space-y-3">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">9. Begitu saya keluar dari area kerja, saya bisa langsung melupakan urusan pekerjaan.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5_1" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5_1" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5_1" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5_1" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5_1" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">10. Saya tidak pernah membawa beban pikiran mengenai kendala di lapangan ke tempat tinggal.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5_2" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5_2" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5_2" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5_2" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d5_2" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- D6 | Tendency to Resignation -->
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="bg-primary/10 dark:bg-primary/5 p-4 border-b border-primary/10">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">D6</span>
+                                <span class="text-gray-400">|</span>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Tendency to Resignation</h3>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <div class="space-y-3">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">11. Jika terjadi kegagalan teknis di site, saya cenderung merasa tidak berdaya untuk memperbaikinya.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6_1" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6_1" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6_1" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6_1" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6_1" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">12. Saat situasi di lapangan memburuk, saya sering merasa ingin menyerah dan meninggalkan tanggung jawab.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6_2" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6_2" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6_2" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6_2" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d6_2" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- D7 | Proactive Problem-solving -->
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="bg-primary/10 dark:bg-primary/5 p-4 border-b border-primary/10">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">D7</span>
+                                <span class="text-gray-400">|</span>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Proactive Problem-solving</h3>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <div class="space-y-3">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">13. Saya selalu mencari cara baru yang lebih efisien untuk menyelesaikan hambatan di lokasi kerja ini.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7_1" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7_1" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7_1" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7_1" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7_1" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">14. Jika ada kerusakan alat atau kendala medan, saya segera bertindak mencari solusi tanpa menunggu instruksi.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7_2" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7_2" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7_2" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7_2" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d7_2" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- D8 | Inner Calm and Balance -->
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="bg-primary/10 dark:bg-primary/5 p-4 border-b border-primary/10">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">D8</span>
+                                <span class="text-gray-400">|</span>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Inner Calm and Balance</h3>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <div class="space-y-3">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">15. Saya tetap mampu berpikir jernih meskipun situasi di lapangan sedang dalam kondisi darurat.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8_1" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8_1" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8_1" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8_1" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8_1" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">16. Ketegangan pekerjaan di lokasi ini tidak sampai merusak keseimbangan emosi saya sehari-hari.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8_2" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8_2" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8_2" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8_2" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d8_2" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- D9 | Experience of Success at Work -->
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="bg-primary/10 dark:bg-primary/5 p-4 border-b border-primary/10">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">D9</span>
+                                <span class="text-gray-400">|</span>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Experience of Success at Work</h3>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <div class="space-y-3">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">17. Saya merasa sangat berprestasi ketika berhasil mencapai target produksi di unit ini.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9_1" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9_1" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9_1" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9_1" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9_1" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">18. Bekerja di sektor industri ini memberikan kebanggaan besar atas keberhasilan saya.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9_2" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9_2" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9_2" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9_2" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d9_2" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- D10 | Satisfaction with Life -->
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="bg-primary/10 dark:bg-primary/5 p-4 border-b border-primary/10">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">D10</span>
+                                <span class="text-gray-400">|</span>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Satisfaction with Life</h3>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <div class="space-y-3">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">19. Secara keseluruhan, saya merasa kualitas hidup saya sangat baik selama bertugas di lingkungan ini.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10_1" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10_1" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10_1" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10_1" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10_1" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">20. Fasilitas dan kondisi di sekitar lokasi kerja saat ini membuat hidup saya terasa bahagia.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10_2" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10_2" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10_2" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10_2" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d10_2" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- D11 | Experience of Social Support -->
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="bg-primary/10 dark:bg-primary/5 p-4 border-b border-primary/10">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">D11</span>
+                                <span class="text-gray-400">|</span>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Experience of Social Support</h3>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <div class="space-y-3">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">21. Saya merasa rekan kerja di lingkungan kerja ini selalu siap membantu jika saya mengalami kesulitan teknis.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11_1" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11_1" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11_1" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11_1" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11_1" type="radio" value="5"/></label>
+                                    </div>
+                                    <span class="text-xs text-gray-400">5</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <p class="text-gray-800 dark:text-gray-200 font-medium">22. Hubungan sosial saya dengan komunitas di lingkungan kerja ini membuat saya merasa aman dan didukung.</p>
+                                <div class="flex justify-between items-center pt-2 px-1">
+                                    <span class="text-xs text-gray-400">1</span>
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11_2" type="radio" value="1" required/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11_2" type="radio" value="2"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11_2" type="radio" value="3"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11_2" type="radio" value="4"/></label>
+                                        <label class="cursor-pointer"><input class="likert-radio w-5 h-5 text-primary border-gray-300 focus:ring-primary" name="d11_2" type="radio" value="5"/></label>
                                     </div>
                                     <span class="text-xs text-gray-400">5</span>
                                 </div>
@@ -434,8 +701,13 @@
             radio.addEventListener('change', updateProgress);
         });
 
+        // Initialize progress on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+        });
+
         function updateProgress() {
-            const totalQuestions = 11;
+            const totalQuestions = 22; // 11 dimensions × 2 questions each
             const checked = document.querySelectorAll('input[type="radio"]:checked').length;
             const progress = Math.min((checked / totalQuestions) * 100, 100);
             
@@ -444,6 +716,62 @@
         }
 
         // Geolocation
+        let currentMode = 'gps';
+        
+        function toggleLocationMode(mode) {
+            currentMode = mode;
+            const gpsMode = document.getElementById('gps-mode');
+            const manualMode = document.getElementById('manual-mode');
+            const sourceInput = document.getElementById('work_source');
+            
+            if (mode === 'manual') {
+                gpsMode.classList.add('hidden');
+                manualMode.classList.remove('hidden');
+                sourceInput.value = 'manual';
+            } else {
+                manualMode.classList.add('hidden');
+                gpsMode.classList.remove('hidden');
+                sourceInput.value = 'gps';
+            }
+        }
+        
+        function updateManualLocation() {
+            const lat = document.getElementById('manual-latitude').value;
+            const lng = document.getElementById('manual-longitude').value;
+            const statusEl = document.getElementById('manual-status');
+            
+            if (!lat || !lng) {
+                statusEl.textContent = 'Mohon isi latitude dan longitude.';
+                statusEl.className = 'text-orange-500';
+                return;
+            }
+            
+            // Validate range
+            const latNum = parseFloat(lat);
+            const lngNum = parseFloat(lng);
+            
+            if (latNum < -90 || latNum > 90) {
+                statusEl.textContent = 'Latitude harus antara -90 dan 90.';
+                statusEl.className = 'text-red-500';
+                return;
+            }
+            
+            if (lngNum < -180 || lngNum > 180) {
+                statusEl.textContent = 'Longitude harus antara -180 dan 180.';
+                statusEl.className = 'text-red-500';
+                return;
+            }
+            
+            // Update hidden fields
+            document.getElementById('work_latitude').value = latNum.toFixed(6);
+            document.getElementById('work_longitude').value = lngNum.toFixed(6);
+            document.getElementById('work_accuracy').value = '0';
+            document.getElementById('work_address').value = `Manual: ${latNum.toFixed(6)}, ${lngNum.toFixed(6)}`;
+            
+            statusEl.textContent = `Koordinat tersimpan: ${latNum.toFixed(6)}, ${lngNum.toFixed(6)}`;
+            statusEl.className = 'text-green-600 dark:text-green-400';
+        }
+        
         function getLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
@@ -478,8 +806,35 @@
         }
 
         // Form submission
-        function submitForm() {
-            document.getElementById('surveyForm').submit();
+        async function submitForm() {
+            const form = document.getElementById('surveyForm');
+            const formData = new FormData(form);
+            
+            // Convert FormData to JSON object
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+            
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    window.location.href = result.redirect_url;
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                alert('Terjadi kesalahan: ' + error.message);
+            }
         }
 
         function saveDraft() {
