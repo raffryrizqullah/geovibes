@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geo-Vibes Profile - Login</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13ec5b",
+                        "primary-dark": "#0fb946",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#102216",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1a3322",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background-color: #334155;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-100 font-display antialiased min-h-screen flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="w-full max-w-md space-y-8">
+        <div class="flex flex-col items-center justify-center">
+            <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-3xl shadow-lg shadow-primary/30 mb-4">
+                G
+            </div>
+            <h2 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+                Geo-Vibes Profile
+            </h2>
+        </div>
+        <div class="bg-surface-light dark:bg-surface-dark py-8 px-6 sm:px-10 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800">
+            <div class="mb-8 text-center">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Masuk ke Geo-Vibes</h3>
+                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    Silakan masukkan detail akun Anda untuk melanjutkan.
+                </p>
+            </div>
+            <form action="{{ url_for('dashboard') }}" class="space-y-6" method="GET">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="email">
+                        Email
+                    </label>
+                    <div class="relative rounded-md shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="material-icons text-gray-400 text-sm">email</span>
+                        </div>
+                        <input autocomplete="email" class="focus:ring-primary focus:border-primary block w-full pl-10 sm:text-sm border-gray-300 dark:border-gray-600 dark:bg-background-dark dark:text-white rounded-lg py-3 transition-colors" id="email" name="email" placeholder="nama@perusahaan.com" required="" type="email"/>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="password">
+                        Kata Sandi
+                    </label>
+                    <div class="relative rounded-md shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="material-icons text-gray-400 text-sm">lock</span>
+                        </div>
+                        <input autocomplete="current-password" class="focus:ring-primary focus:border-primary block w-full pl-10 pr-10 sm:text-sm border-gray-300 dark:border-gray-600 dark:bg-background-dark dark:text-white rounded-lg py-3 transition-colors" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                            <button class="text-gray-400 hover:text-gray-500 focus:outline-none" onclick="togglePasswordVisibility()" type="button">
+                                <span class="material-symbols-outlined text-lg" id="visibility-icon">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end">
+                    <div class="text-sm">
+                        <a class="font-medium text-primary hover:text-primary-dark transition-colors" href="#">
+                            Lupa Kata Sandi?
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <button class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all transform hover:-translate-y-0.5 duration-200" type="submit">
+                        Masuk
+                    </button>
+                </div>
+            </form>
+            <div class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-700">
+                <p class="text-center text-sm text-gray-600 dark:text-gray-400">
+                    Belum punya akun?
+                    <a class="font-bold text-primary hover:text-primary-dark transition-colors" href="#">
+                        Daftar sekarang
+                    </a>
+                </p>
+            </div>
+        </div>
+        <p class="text-center text-xs text-gray-400 dark:text-gray-600">
+            © 2024 Geo-Vibes Profile. All rights reserved.
+        </p>
+    </div>
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const icon = document.getElementById('visibility-icon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.textContent = 'visibility_off';
+            } else {
+                passwordInput.type = 'password';
+                icon.textContent = 'visibility';
+            }
+        }
+    </script>
+</body>
+</html>

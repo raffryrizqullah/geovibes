@@ -76,13 +76,33 @@ stream_thread = None
 
 @app.route('/')
 def index():
-    return redirect(url_for('dashboard', role='supervisor'))
+    return redirect(url_for('dashboard_supervisor'))
+
+@app.route('/login')
+def login():
+    """Login page"""
+    return render_template('login.html')
+
+@app.route('/survey')
+def survey():
+    """Employee survey form page"""
+    return render_template('survey.html')
 
 @app.route('/dashboard')
 def dashboard():
     """Main SPA page - data will be loaded via AJAX"""
     role = request.args.get('role', 'supervisor')
     return render_template('dashboard.html', role=role)
+
+@app.route('/dashboard/supervisor')
+def dashboard_supervisor():
+    """Supervisor dashboard with map and stats"""
+    return render_template('dashboard_supervisor.html')
+
+@app.route('/employees')
+def employees():
+    """Employee list with ERK details"""
+    return render_template('employees.html')
 
 @app.route('/input', methods=['GET', 'POST'])
 def input_kuesioner():
@@ -127,7 +147,7 @@ def input_kuesioner():
 @app.route('/sensor', methods=['GET'])
 def sensor_monitor():
     """Real-time sensor monitoring dashboard"""
-    return render_template('sensor_realtime.html')
+    return render_template('sensor_monitoring.html')
 
 @app.route('/sensor-legacy', methods=['GET', 'POST'])
 def sensor_sim():
