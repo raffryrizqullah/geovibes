@@ -57,6 +57,10 @@ function showToast(message, type = 'success') {
     
     setTimeout(() => {
         toast.classList.remove('show');
+        // Clear content after animation to prevent re-announcing old messages
+        setTimeout(() => {
+            toast.textContent = '';
+        }, 300);
     }, 3000);
 }
 
