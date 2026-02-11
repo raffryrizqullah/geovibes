@@ -13,10 +13,10 @@
     <!-- NAVBAR dengan Tab Navigation -->
     <nav class="navbar">
         <div class="brand">GEO-ENVIRONMENTAL INTELLIGENCE</div>
-        <div class="nav-tabs">
-            <button class="nav-tab active" onclick="showView('dashboard')">Dashboard</button>
-            <button class="nav-tab" onclick="showView('form')">Input Kuesioner</button>
-            <button class="nav-tab" onclick="showView('sensor')">Sensor Simulator</button>
+        <div class="nav-tabs" role="tablist" aria-label="Main Navigation">
+            <button id="tab-dashboard" class="nav-tab active" role="tab" aria-selected="true" aria-controls="dashboard-view" onclick="showView('dashboard')">Dashboard</button>
+            <button id="tab-form" class="nav-tab" role="tab" aria-selected="false" aria-controls="form-view" onclick="showView('form')">Input Kuesioner</button>
+            <button id="tab-sensor" class="nav-tab" role="tab" aria-selected="false" aria-controls="sensor-view" onclick="showView('sensor')">Sensor Simulator</button>
         </div>
         <div class="user-info">
             <span class="role-badge {{ role }}">
@@ -33,7 +33,7 @@
     <!-- ============================================================ -->
     <!-- SECTION 1: DASHBOARD VIEW (Default Active) -->
     <!-- ============================================================ -->
-    <div id="dashboard-view" class="view-section active">
+    <div id="dashboard-view" class="view-section active" role="tabpanel" aria-labelledby="tab-dashboard" tabindex="0">
         <div class="container">
             {% if role == 'supervisor' %}
             <aside class="sidebar">
@@ -68,7 +68,7 @@
     <!-- ============================================================ -->
     <!-- SECTION 2: FORM VIEW (Hidden by default) -->
     <!-- ============================================================ -->
-    <div id="form-view" class="view-section">
+    <div id="form-view" class="view-section" role="tabpanel" aria-labelledby="tab-form" tabindex="0" hidden>
         <div class="spa-container">
             <div class="card form-container">
                 <h2 style="text-align: center; margin-bottom: 10px;">📋 Kuesioner Kondisi Kerja & Mental</h2>
@@ -304,7 +304,7 @@
     <!-- ============================================================ -->
     <!-- SECTION 3: SENSOR VIEW (Hidden by default) -->
     <!-- ============================================================ -->
-    <div id="sensor-view" class="view-section">
+    <div id="sensor-view" class="view-section" role="tabpanel" aria-labelledby="tab-sensor" tabindex="0" hidden>
         <div class="spa-container">
             <div class="card sensor-container">
                 <h2 style="text-align: center; margin-bottom: 5px;">🎛️ Environment Simulator</h2>

@@ -12,19 +12,27 @@ function showView(viewName) {
     // Hide all sections
     document.querySelectorAll('.view-section').forEach(section => {
         section.classList.remove('active');
+        section.hidden = true;
     });
     
     // Show selected section
     const targetView = document.getElementById(`${viewName}-view`);
     if (targetView) {
         targetView.classList.add('active');
+        targetView.hidden = false;
     }
     
     // Update nav tabs
     document.querySelectorAll('.nav-tab').forEach(tab => {
         tab.classList.remove('active');
+        tab.setAttribute('aria-selected', 'false');
     });
-    event.target.classList.add('active');
+
+    const activeTab = document.getElementById(`tab-${viewName}`);
+    if (activeTab) {
+        activeTab.classList.add('active');
+        activeTab.setAttribute('aria-selected', 'true');
+    }
     
     currentView = viewName;
     
