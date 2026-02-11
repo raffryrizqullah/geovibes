@@ -1095,6 +1095,52 @@
             if (tempVal) tempVal.textContent = avgTemp.toFixed(1);
             if (noiseVal) noiseVal.textContent = Math.round(avgNoise);
             if (aqiVal) aqiVal.textContent = Math.round(avgAQI);
+            
+            // Check for Grade D/C alerts from average data
+            checkAndAddAlertsFromAverage(avgTemp, avgNoise, avgAQI);
+        }
+        
+        function checkAndAddAlertsFromAverage(avgTemp, avgNoise, avgAQI) {
+            const tbody = document.getElementById('sensor-alerts');
+            if (!tbody) return;
+            
+            // Calculate grades
+            const tempGrade = getTempGrade(avgTemp);
+            const noiseGrade = getNoiseGrade(avgNoise);
+            const aqiGrade = getAQIGrade(avgAQI);
+            
+            // Only add alerts for Grade D (Danger) - WARNING (Grade C) is ignored
+            if (tempGrade === 'D' || noiseGrade === 'D' || aqiGrade === 'D') {
+                
+                let alertHTML = '';
+                const timestamp = new Date().toLocaleTimeString();
+                
+                // Grade D alerts (Danger) only
+                if (tempGrade === 'D') {
+                    const reason = avgTemp < 18 ? 'Too Cold' : 'Too Hot';
+                    alertHTML += `<tr><td class="px-4 py-2 text-xs">${timestamp}</td><td class="px-4 py-2"><span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-bold">DANGER</span></td><td class="px-4 py-2">Avg Temperature ${avgTemp.toFixed(1)}°C - ${reason} (Grade D)</td></tr>`;
+                }
+                if (noiseGrade === 'D') {
+                    alertHTML += `<tr><td class="px-4 py-2 text-xs">${timestamp}</td><td class="px-4 py-2"><span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-bold">DANGER</span></td><td class="px-4 py-2">Avg Noise Level ${Math.round(avgNoise)}dB - Hazardous (Grade D)</td></tr>`;
+                }
+                if (aqiGrade === 'D') {
+                    alertHTML += `<tr><td class="px-4 py-2 text-xs">${timestamp}</td><td class="px-4 py-2"><span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-bold">DANGER</span></td><td class="px-4 py-2">Avg Air Quality Index ${Math.round(avgAQI)} - Unhealthy (Grade D)</td></tr>`;
+                }
+                
+                // Grade C (Warning) is NOT added to Recent System Alerts
+                
+                if (alertHTML) {
+                    if (tbody.innerHTML.includes('Waiting')) {
+                        tbody.innerHTML = alertHTML;
+                    } else {
+                        tbody.insertAdjacentHTML('afterbegin', alertHTML);
+                        // Keep only last 10 alerts
+                        while (tbody.children.length > 10) {
+                            tbody.removeChild(tbody.lastChild);
+                        }
+                    }
+                }
+            }
         }
 
         // ========================================
@@ -1257,21 +1303,34 @@
         function addSensorAlert(data) {
             const tbody = document.getElementById('sensor-alerts');
             
-            // Check for alerts
+            // Calculate grades for each indicator
+            const tempGrade = getTempGrade(data.temperature);
+            const noiseGrade = getNoiseGrade(data.noise);
+            const aqiGrade = getAQIGrade(data.aqi);
+            
+            // Only check for Grade D (Danger) alerts - WARNING (Grade C) is ignored
             let alertHTML = '';
-            if (data.noise > 85) {
-                alertHTML += `<tr><td class="px-4 py-2 text-xs">${data.timestamp}</td><td class="px-4 py-2"><span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded">Critical</span></td><td class="px-4 py-2">Noise level ${data.noise}dB exceeds threshold</td></tr>`;
+            const timestamp = data.timestamp || new Date().toLocaleTimeString();
+            
+            if (tempGrade === 'D') {
+                const reason = data.temperature < 18 ? 'Too Cold' : 'Too Hot';
+                alertHTML += `<tr><td class="px-4 py-2 text-xs">${timestamp}</td><td class="px-4 py-2"><span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-bold">DANGER</span></td><td class="px-4 py-2">Temperature ${data.temperature}°C - ${reason} (Grade D)</td></tr>`;
             }
-            if (data.temperature > 35) {
-                alertHTML += `<tr><td class="px-4 py-2 text-xs">${data.timestamp}</td><td class="px-4 py-2"><span class="bg-orange-100 text-orange-800 text-xs px-2 py-0.5 rounded">Warning</span></td><td class="px-4 py-2">High temperature ${data.temperature}°C detected</td></tr>`;
+            if (noiseGrade === 'D') {
+                alertHTML += `<tr><td class="px-4 py-2 text-xs">${timestamp}</td><td class="px-4 py-2"><span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-bold">DANGER</span></td><td class="px-4 py-2">Noise Level ${data.noise}dB - Hazardous (Grade D)</td></tr>`;
             }
+            if (aqiGrade === 'D') {
+                alertHTML += `<tr><td class="px-4 py-2 text-xs">${timestamp}</td><td class="px-4 py-2"><span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-bold">DANGER</span></td><td class="px-4 py-2">Air Quality Index ${data.aqi} - Unhealthy (Grade D)</td></tr>`;
+            }
+            
+            // Grade C (Warning) is NOT added to Recent System Alerts - only Grade D
             
             if (alertHTML && tbody.innerHTML.includes('Waiting')) {
                 tbody.innerHTML = alertHTML;
             } else if (alertHTML) {
                 tbody.insertAdjacentHTML('afterbegin', alertHTML);
-                // Keep only last 5 alerts
-                while (tbody.children.length > 5) {
+                // Keep only last 10 alerts
+                while (tbody.children.length > 10) {
                     tbody.removeChild(tbody.lastChild);
                 }
             }

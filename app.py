@@ -66,31 +66,36 @@ def supervisor_required(f):
 
 class SensorSimulator:
     def __init__(self):
-        self.temp_base = 26.0
+        # Realistic office environment values
+        self.temp_base = 25.0
         self.aqi_current = 45
         self.tick = 0
         self.is_running = False
 
     def get_noise(self):
-        """Noise with 10% spike probability"""
-        base_noise = random.uniform(35.0, 45.0)
-        if random.random() < 0.10:
-            spike = random.uniform(20.0, 40.0)
+        """Noise: Stable 35-55dB with small variation. Rare spike (2%)."""
+        base_noise = random.uniform(38.0, 48.0)
+        if random.random() < 0.02:  # 2% chance of spike
+            spike = random.uniform(10.0, 20.0)
             return round(base_noise + spike, 1)
-        return round(base_noise, 1)
+        else:
+            variation = random.uniform(-3.0, 5.0)
+            return round(base_noise + variation, 1)
 
     def get_temperature(self):
-        """Temperature with sine wave pattern"""
-        self.tick += 0.1
-        variation = math.sin(self.tick) * 2
-        jitter = random.uniform(-0.2, 0.2)
-        return round(self.temp_base + variation + jitter, 1)
+        """Temperature: Sine wave with small amplitude. Range 23-28°C."""
+        self.tick += 0.05
+        variation = math.sin(self.tick) * 1.5
+        jitter = random.uniform(-0.1, 0.1)
+        temp = self.temp_base + variation + jitter
+        temp = max(23, min(28, temp))  # Clamp to 23-28°C
+        return round(temp, 1)
 
     def get_aqi(self):
-        """AQI with random walk"""
-        change = random.randint(-3, 5)
+        """AQI: Random walk. Range 20-100 (Good to Moderate)."""
+        change = random.randint(-5, 5)
         self.aqi_current += change
-        self.aqi_current = max(0, min(500, self.aqi_current))
+        self.aqi_current = max(20, min(100, self.aqi_current))  # Clamp to 20-100
         return self.aqi_current
 
     def get_all_readings(self):
