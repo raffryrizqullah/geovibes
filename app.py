@@ -10,7 +10,7 @@ import math
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'geovibes-secret-2026'
-socketio = SocketIO(app, cors_allowed_origins="*")
+socketio = SocketIO(app, cors_allowed_origins=["http://localhost:5000", "http://127.0.0.1:5000"])
 
 # ========================================
 # SENSOR SIMULATOR (Integrated from sensor_data.py)
