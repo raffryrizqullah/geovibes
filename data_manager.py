@@ -64,7 +64,7 @@ def save_data(data: List[Dict]) -> bool:
     Returns:
         bool: True jika berhasil, False jika error
     """
-    global _data_cache_pickle, _last_mtime
+    global _data_cache_pickle, _last_mtime, _profiles_cache, _profiles_cache_mtime
 
     try:
         with _cache_lock:
@@ -74,6 +74,12 @@ def save_data(data: List[Dict]) -> bool:
             # Update cache setelah berhasil simpan ke disk
             _data_cache_pickle = pickle.dumps(data)
             _last_mtime = os.path.getmtime(DATA_FILE)
+        
+        # Clear processed profiles cache to ensure fresh data on next read
+        # This is done outside the lock to avoid deadlock with _profiles_cache_lock
+        with _profiles_cache_lock:
+            _profiles_cache = None
+            _profiles_cache_mtime = 0
 
         return True
     except Exception as e:
@@ -376,16 +382,48 @@ def validate_employee_data(employee: Dict) -> Tuple[bool, str]:
 # PROCESSED DATA (Integration with logic.py)
 # ========================================
 
+# Cache for processed employee profiles (E-R-K calculated)
+# This avoids re-processing all employees on every API call
+_profiles_cache = None
+_profiles_cache_mtime = 0
+_profiles_cache_lock = threading.Lock()
+
 def get_all_profiles() -> List[Dict]:
     """
     Get all employees dengan processed data (E-R-K calculated).
     Menggunakan logic.process_employee_data untuk enrichment.
     
+    Uses caching to avoid re-processing when data hasn't changed.
+    Cache is invalidated when the data file is modified.
+    
+    Performance: O(1) cache hit vs O(n) processing for n employees
+    
     Returns:
         List[Dict]: Processed employee data
     """
+    global _profiles_cache, _profiles_cache_mtime
+    
     from logic import process_employee_data
     
-    raw_data = load_data()
-    processed_data = [process_employee_data(emp) for emp in raw_data]
-    return processed_data
+    with _profiles_cache_lock:
+        # Check if data file exists and get its modification time
+        if not os.path.exists(DATA_FILE):
+            _profiles_cache = None
+            _profiles_cache_mtime = 0
+            return []
+        
+        current_mtime = os.path.getmtime(DATA_FILE)
+        
+        # Return cached data if still valid (file hasn't changed)
+        if _profiles_cache is not None and current_mtime <= _profiles_cache_mtime:
+            return _profiles_cache
+        
+        # Cache miss: load raw data and process all employees
+        raw_data = load_data()
+        processed_data = [process_employee_data(emp) for emp in raw_data]
+        
+        # Update cache
+        _profiles_cache = processed_data
+        _profiles_cache_mtime = current_mtime
+        
+        return processed_data
