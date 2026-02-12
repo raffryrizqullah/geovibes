@@ -166,10 +166,10 @@
                     iconAnchor: [10, 10]
                 });
 
-                // Create marker with popup
+                // Create marker with tooltip (hover) instead of popup (click)
                 const marker = L.marker([lat, lng], { icon: customIcon })
                     .addTo(wellnessMap)
-                    .bindPopup(`
+                    .bindTooltip(`
                         <div style="min-width: 180px;">
                             <h3 style="font-weight: bold; margin-bottom: 2px; color: #1e293b; font-size: 14px;">${emp.name}</h3>
                             <p style="font-size: 11px; color: #64748b; margin-bottom: 4px;">${emp.role || 'Employee'} - ${emp.site || 'Unknown'}</p>
@@ -197,7 +197,12 @@
                                 </span>
                             </div>
                         </div>
-                    `);
+                    `, {
+                        permanent: false,
+                        direction: 'top',
+                        opacity: 1,
+                        className: 'custom-map-tooltip'
+                    });
 
                 mapMarkers.push(marker);
                 bounds.extend([lat, lng]);
@@ -339,9 +344,9 @@
                     iconAnchor: [10, 10]
                 });
 
-                // Create marker with popup (same popup style as main map)
+                // Create marker with tooltip (hover) instead of popup (click)
                 const marker = L.marker([lat, lng], { icon: customIcon })
-                    .bindPopup(`
+                    .bindTooltip(`
                         <div style="min-width: 180px;">
                             <h3 style="font-weight: bold; margin-bottom: 2px; color: #1e293b; font-size: 14px;">${emp.name}</h3>
                             <p style="font-size: 11px; color: #64748b; margin-bottom: 4px;">${emp.role || 'Employee'} - ${emp.site || 'Unknown'}</p>
@@ -369,7 +374,12 @@
                                 </span>
                             </div>
                         </div>
-                    `);
+                    `, {
+                        permanent: false,
+                        direction: 'top',
+                        opacity: 1,
+                        className: 'custom-map-tooltip'
+                    });
 
                 // Always use clustering (same as main map)
                 if (erkMarkerClusterGroup) {
@@ -2418,6 +2428,18 @@
             
             // Initialize mobile UI
             initMobileUI();
+
+            // Auto-dismiss flash messages
+            const flashMessages = document.querySelectorAll('.flash-message');
+            if (flashMessages.length > 0) {
+                setTimeout(() => {
+                    flashMessages.forEach(msg => {
+                        msg.classList.remove('opacity-100', 'translate-y-0');
+                        msg.classList.add('opacity-0', '-translate-y-4');
+                        setTimeout(() => msg.remove(), 500);
+                    });
+                }, 5000);
+            }
 
             // Check for hash in URL and switch to appropriate tab
             const hash = window.location.hash.replace('#', '');

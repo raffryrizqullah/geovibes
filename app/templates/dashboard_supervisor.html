@@ -29,10 +29,15 @@
     <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-            <div class="fixed top-20 right-4 z-50 space-y-2">
+            <div id="flash-messages-container" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none">
                 {% for category, message in messages %}
-                    <div class="p-4 rounded-lg shadow-lg text-sm font-medium max-w-sm {% if category == 'success' %}bg-green-100 text-green-800 dark:bg-green-900/90 dark:text-green-400{% elif category == 'danger' %}bg-red-100 text-red-800 dark:bg-red-900/90 dark:text-red-400{% elif category == 'warning' %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900/90 dark:text-yellow-400{% else %}bg-blue-100 text-blue-800 dark:bg-blue-900/90 dark:text-blue-400{% endif %}">
-                        {{ message }}
+                    <div class="flash-message p-4 rounded-lg shadow-lg text-sm font-medium max-w-sm pointer-events-auto transform transition-all duration-500 opacity-100 translate-y-0 {% if category == 'success' %}bg-green-100 text-green-800 dark:bg-green-900/90 dark:text-green-400{% elif category == 'danger' %}bg-red-100 text-red-800 dark:bg-red-900/90 dark:text-red-400{% elif category == 'warning' %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900/90 dark:text-yellow-400{% else %}bg-blue-100 text-blue-800 dark:bg-blue-900/90 dark:text-blue-400{% endif %}">
+                        <div class="flex items-center gap-2">
+                            <span>{{ message }}</span>
+                            <button onclick="this.closest('.flash-message').remove()" class="ml-auto hover:opacity-75">
+                                <span class="material-symbols-outlined text-sm">close</span>
+                            </button>
+                        </div>
                     </div>
                 {% endfor %}
             </div>
@@ -174,7 +179,7 @@
                     <!-- Left Column -->
                     <div class="col-span-4 md:col-span-8 lg:col-span-9 space-y-4">
                         <!-- Map Section -->
-                        <div class="bg-surface-light dark:bg-surface-dark rounded-lg shadow-soft border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col h-[400px]">
+                        <div class="bg-surface-light dark:bg-surface-dark rounded-lg shadow-soft border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col h-[550px]">
                             <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-surface-dark flex-wrap gap-3">
                                 <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-3">
                                     <div class="p-1.5 bg-primary/10 rounded-md text-primary">
