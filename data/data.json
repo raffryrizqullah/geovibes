@@ -839,5 +839,143 @@
             "label": "Aman"
         },
         "id": 22
+    },
+    {
+        "name": "",
+        "role": "Cleaning Service",
+        "site": "Faculty of Law",
+        "coords": [
+            -7.689049008483809,
+            110.41294321925585
+        ],
+        "work_location": {
+            "latitude": -7.689049008483809,
+            "longitude": 110.41294321925585,
+            "address": "Faculty of Law",
+            "accuracy": 0.0,
+            "captured_at": "2026-02-12T13:22:13.537343",
+            "source": "dropdown"
+        },
+        "saved_locations": [],
+        "scores": {
+            "d1": 5.0,
+            "d2": 5.0,
+            "d3": 5.0,
+            "d4": 5.0,
+            "d5": 5.0,
+            "d6": 1.0,
+            "d7": 5.0,
+            "d8": 5.0,
+            "d9": 5.0,
+            "d10": 5.0,
+            "d11": 5.0
+        },
+        "env": {
+            "noise": 48.9,
+            "temp": 25.1,
+            "pollution": 44
+        },
+        "submitted_at": "2026-02-12T13:22:13.537406",
+        "sensor_at_submission": {
+            "timestamp": "13:22:13",
+            "noise": 48.9,
+            "temp": 25.1,
+            "aqi": 44,
+            "grade": "B",
+            "label": "Aman"
+        },
+        "id": 23
+    },
+    {
+        "name": "parzival pendragon",
+        "role": "Customer Service",
+        "site": "Faculty of Mathematics & Natural Sciences",
+        "coords": [
+            -7.68775966310387,
+            110.41289437474192
+        ],
+        "work_location": {
+            "latitude": -7.68775966310387,
+            "longitude": 110.41289437474192,
+            "address": "Faculty of Mathematics & Natural Sciences",
+            "accuracy": 0.0,
+            "captured_at": "2026-02-12T14:25:08.534600",
+            "source": "dropdown"
+        },
+        "saved_locations": [],
+        "scores": {
+            "d1": 5.0,
+            "d2": 5.0,
+            "d3": 5.0,
+            "d4": 5.0,
+            "d5": 5.0,
+            "d6": 1.0,
+            "d7": 5.0,
+            "d8": 5.0,
+            "d9": 5.0,
+            "d10": 5.0,
+            "d11": 5.0
+        },
+        "env": {
+            "noise": 47.3,
+            "temp": 25.0,
+            "pollution": 41
+        },
+        "submitted_at": "2026-02-12T14:25:08.534730",
+        "sensor_at_submission": {
+            "timestamp": "14:25:08",
+            "noise": 47.3,
+            "temp": 25.0,
+            "aqi": 41,
+            "grade": "B",
+            "label": "Aman"
+        },
+        "id": 24
+    },
+    {
+        "name": "pradipta putra",
+        "role": "Lecturer",
+        "site": "Department of Communication Studies",
+        "coords": [
+            -7.686788869426722,
+            110.41380672256287
+        ],
+        "work_location": {
+            "latitude": -7.686788869426722,
+            "longitude": 110.41380672256287,
+            "address": "Department of Communication Studies",
+            "accuracy": 0.0,
+            "captured_at": "2026-02-12T17:50:24.348588",
+            "source": "dropdown"
+        },
+        "saved_locations": [],
+        "scores": {
+            "d1": 5.0,
+            "d2": 5.0,
+            "d3": 5.0,
+            "d4": 5.0,
+            "d5": 5.0,
+            "d6": 1.0,
+            "d7": 5.0,
+            "d8": 5.0,
+            "d9": 5.0,
+            "d10": 5.0,
+            "d11": 5.0
+        },
+        "env": {
+            "noise": 44.9,
+            "temp": 24.0,
+            "pollution": 60
+        },
+        "submitted_at": "2026-02-12T17:50:24.348683",
+        "sensor_at_submission": {
+            "timestamp": "17:50:24",
+            "noise": 44.9,
+            "temp": 24.0,
+            "aqi": 60,
+            "grade": "B",
+            "label": "Aman"
+        },
+        "id": 25
     }
 ]

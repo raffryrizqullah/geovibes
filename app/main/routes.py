@@ -37,9 +37,11 @@ def survey_complete():
 @main_bp.route('/dashboard')
 @login_required
 def dashboard():
-    """Main SPA page - data will be loaded via AJAX"""
-    role = request.args.get('role', session.get('role', 'supervisor'))
-    return render_template('dashboard.html', role=role, user=session)
+    """Redirect to appropriate dashboard based on role"""
+    if session.get('role') == 'supervisor':
+        return redirect(url_for('main.dashboard_supervisor'))
+    else:
+        return redirect(url_for('main.survey'))
 
 @main_bp.route('/dashboard/supervisor')
 @supervisor_required

@@ -158,3 +158,6 @@ desktop.ini
 # Temporary files
 *.tmp
 *.temp
+
+# Backup folder
+.backup/
