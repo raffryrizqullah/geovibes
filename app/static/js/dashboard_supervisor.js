@@ -170,29 +170,29 @@
                 const marker = L.marker([lat, lng], { icon: customIcon })
                     .addTo(wellnessMap)
                     .bindPopup(`
-                        <div style="min-width: 200px;">
-                            <h3 style="font-weight: bold; margin-bottom: 5px; color: #1e293b;">${emp.name}</h3>
-                            <p style="font-size: 12px; color: #64748b; margin-bottom: 5px;">${emp.role || 'Employee'} - ${emp.site || 'Unknown'}</p>
-                            <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <div style="min-width: 180px;">
+                            <h3 style="font-weight: bold; margin-bottom: 2px; color: #1e293b; font-size: 14px;">${emp.name}</h3>
+                            <p style="font-size: 11px; color: #64748b; margin-bottom: 4px;">${emp.role || 'Employee'} - ${emp.site || 'Unknown'}</p>
+                            <div style="display: flex; gap: 4px; margin-top: 6px;">
                                 <div style="text-align: center; flex: 1;">
-                                    <div style="font-size: 10px; color: #94a3b8;">E</div>
-                                    <div style="font-weight: bold; color: #2563EB; font-size: 12px;">${(emp.pillars?.E || 0).toFixed(1)}</div>
+                                    <div style="font-size: 9px; color: #94a3b8;">E</div>
+                                    <div style="font-weight: bold; color: #2563EB; font-size: 11px;">${(emp.pillars?.E || 0).toFixed(1)}</div>
                                 </div>
                                 <div style="text-align: center; flex: 1;">
-                                    <div style="font-size: 10px; color: #94a3b8;">R</div>
-                                    <div style="font-weight: bold; color: #9333EA; font-size: 12px;">${(emp.pillars?.R || 0).toFixed(1)}</div>
+                                    <div style="font-size: 9px; color: #94a3b8;">R</div>
+                                    <div style="font-weight: bold; color: #9333EA; font-size: 11px;">${(emp.pillars?.R || 0).toFixed(1)}</div>
                                 </div>
                                 <div style="text-align: center; flex: 1;">
-                                    <div style="font-size: 10px; color: #94a3b8;">K</div>
-                                    <div style="font-weight: bold; color: #2ECC71; font-size: 12px;">${(emp.pillars?.K || 0).toFixed(1)}</div>
+                                    <div style="font-size: 9px; color: #94a3b8;">K</div>
+                                    <div style="font-weight: bold; color: #2ECC71; font-size: 11px;">${(emp.pillars?.K || 0).toFixed(1)}</div>
                                 </div>
                                 <div style="text-align: center; flex: 1;">
-                                    <div style="font-size: 10px; color: #94a3b8;">S</div>
-                                    <div style="font-weight: bold; color: #f97316; font-size: 12px;">${(emp.pillars?.S || 0).toFixed(1)}</div>
+                                    <div style="font-size: 9px; color: #94a3b8;">S</div>
+                                    <div style="font-weight: bold; color: #f97316; font-size: 11px;">${(emp.pillars?.S || 0).toFixed(1)}</div>
                                 </div>
                             </div>
-                            <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
-                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 12px; color: white; background-color: ${color};">
+                            <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                                <span style="font-size: 10px; padding: 1px 6px; border-radius: 8px; color: white; background-color: ${color};">
                                     ${status === 'A' ? 'Optimal' : status === 'B' ? 'Stable' : status === 'C' ? 'Warning' : 'Critical'}
                                 </span>
                             </div>
@@ -342,29 +342,29 @@
                 // Create marker with popup (same popup style as main map)
                 const marker = L.marker([lat, lng], { icon: customIcon })
                     .bindPopup(`
-                        <div style="min-width: 200px;">
-                            <h3 style="font-weight: bold; margin-bottom: 5px; color: #1e293b;">${emp.name}</h3>
-                            <p style="font-size: 12px; color: #64748b; margin-bottom: 5px;">${emp.role || 'Employee'} - ${emp.site || 'Unknown'}</p>
-                            <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <div style="min-width: 180px;">
+                            <h3 style="font-weight: bold; margin-bottom: 2px; color: #1e293b; font-size: 14px;">${emp.name}</h3>
+                            <p style="font-size: 11px; color: #64748b; margin-bottom: 4px;">${emp.role || 'Employee'} - ${emp.site || 'Unknown'}</p>
+                            <div style="display: flex; gap: 4px; margin-top: 6px;">
                                 <div style="text-align: center; flex: 1;">
-                                    <div style="font-size: 10px; color: #94a3b8;">E</div>
-                                    <div style="font-weight: bold; color: #2563EB; font-size: 12px;">${(emp.pillars?.E || 0).toFixed(1)}</div>
+                                    <div style="font-size: 9px; color: #94a3b8;">E</div>
+                                    <div style="font-weight: bold; color: #2563EB; font-size: 11px;">${(emp.pillars?.E || 0).toFixed(1)}</div>
                                 </div>
                                 <div style="text-align: center; flex: 1;">
-                                    <div style="font-size: 10px; color: #94a3b8;">R</div>
-                                    <div style="font-weight: bold; color: #9333EA; font-size: 12px;">${(emp.pillars?.R || 0).toFixed(1)}</div>
+                                    <div style="font-size: 9px; color: #94a3b8;">R</div>
+                                    <div style="font-weight: bold; color: #9333EA; font-size: 11px;">${(emp.pillars?.R || 0).toFixed(1)}</div>
                                 </div>
                                 <div style="text-align: center; flex: 1;">
-                                    <div style="font-size: 10px; color: #94a3b8;">K</div>
-                                    <div style="font-weight: bold; color: #2ECC71; font-size: 12px;">${(emp.pillars?.K || 0).toFixed(1)}</div>
+                                    <div style="font-size: 9px; color: #94a3b8;">K</div>
+                                    <div style="font-weight: bold; color: #2ECC71; font-size: 11px;">${(emp.pillars?.K || 0).toFixed(1)}</div>
                                 </div>
                                 <div style="text-align: center; flex: 1;">
-                                    <div style="font-size: 10px; color: #94a3b8;">S</div>
-                                    <div style="font-weight: bold; color: #f97316; font-size: 12px;">${(emp.pillars?.S || 0).toFixed(1)}</div>
+                                    <div style="font-size: 9px; color: #94a3b8;">S</div>
+                                    <div style="font-weight: bold; color: #f97316; font-size: 11px;">${(emp.pillars?.S || 0).toFixed(1)}</div>
                                 </div>
                             </div>
-                            <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
-                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 12px; color: white; background-color: ${color};">
+                            <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                                <span style="font-size: 10px; padding: 1px 6px; border-radius: 8px; color: white; background-color: ${color};">
                                     ${status === 'A' ? 'Optimal' : status === 'B' ? 'Stable' : status === 'C' ? 'Warning' : 'Critical'}
                                 </span>
                             </div>
@@ -804,27 +804,27 @@
                 const timestamp = emp.submitted_at || new Date().toISOString();
 
                 signalsHTML += `
-                    <div class="signal-card ${pulseClass} p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative overflow-hidden group" data-signal-id="critical-${emp.id}">
-                        <div class="flex justify-between items-start mb-2">
-                            <div class="flex items-center gap-2">
+                    <div class="signal-card ${pulseClass} p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-sm hover:shadow-md transition-all cursor-pointer relative overflow-hidden group" data-signal-id="critical-${emp.id}">
+                        <div class="flex justify-between items-start mb-1">
+                            <div class="flex items-center gap-1.5">
                                 <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
-                                <h4 class="text-xs font-semibold text-red-600 dark:text-red-400 uppercase tracking-wide">Critical</h4>
+                                <h4 class="text-[10px] font-semibold text-red-600 dark:text-red-400 uppercase tracking-wide">Critical</h4>
                             </div>
-                            <span class="text-[10px] font-medium text-slate-400 bg-slate-50 dark:bg-slate-800 px-2 py-1 rounded-full signal-time" data-timestamp="${timestamp}">
+                            <span class="text-[10px] font-medium text-slate-400 bg-slate-50 dark:bg-slate-800 px-1.5 py-0.5 rounded-full signal-time" data-timestamp="${timestamp}">
                                 ${getRelativeTime(timestamp)}
                             </span>
                         </div>
-                        <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed mb-1">
+                        <p class="text-xs text-slate-800 dark:text-slate-200 leading-tight mb-0.5">
                             <strong>${emp.name}</strong>
                             <span class="text-slate-500 font-normal">· ${emp.role}</span>
                         </p>
-                        <p class="text-[11px] text-slate-500 flex items-center gap-1 mb-2">
-                            <span class="material-symbols-outlined text-[13px]">location_on</span>
+                        <p class="text-[10px] text-slate-500 flex items-center gap-1 mb-1.5">
+                            <span class="material-symbols-outlined text-[12px]">location_on</span>
                             ${emp.site}
                         </p>
-                        <div class="flex gap-2">
-                            <span class="text-[10px] text-red-600 bg-red-50 dark:bg-red-900/30 px-2 py-0.5 rounded">E ${emp.pillars?.E?.toFixed(1) || '-'}</span>
-                            <span class="text-[10px] text-red-600 bg-red-50 dark:bg-red-900/30 px-2 py-0.5 rounded">S ${emp.pillars?.S?.toFixed(1) || '-'}</span>
+                        <div class="flex gap-1.5">
+                            <span class="text-[9px] text-red-600 bg-red-50 dark:bg-red-900/30 px-1.5 py-0.5 rounded">E ${emp.pillars?.E?.toFixed(1) || '-'}</span>
+                            <span class="text-[9px] text-red-600 bg-red-50 dark:bg-red-900/30 px-1.5 py-0.5 rounded">S ${emp.pillars?.S?.toFixed(1) || '-'}</span>
                         </div>
                     </div>
                 `;
@@ -837,22 +837,22 @@
                 const timestamp = emp.submitted_at || new Date().toISOString();
 
                 signalsHTML += `
-                    <div class="signal-card ${pulseClass} p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative overflow-hidden group" data-signal-id="warning-${emp.id}">
-                        <div class="flex justify-between items-start mb-2">
-                            <div class="flex items-center gap-2">
+                    <div class="signal-card ${pulseClass} p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-sm hover:shadow-md transition-all cursor-pointer relative overflow-hidden group" data-signal-id="warning-${emp.id}">
+                        <div class="flex justify-between items-start mb-1">
+                            <div class="flex items-center gap-1.5">
                                 <span class="w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
-                                <h4 class="text-xs font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-wide">Warning</h4>
+                                <h4 class="text-[10px] font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-wide">Warning</h4>
                             </div>
-                            <span class="text-[10px] font-medium text-slate-400 bg-slate-50 dark:bg-slate-800 px-2 py-1 rounded-full signal-time" data-timestamp="${timestamp}">
+                            <span class="text-[10px] font-medium text-slate-400 bg-slate-50 dark:bg-slate-800 px-1.5 py-0.5 rounded-full signal-time" data-timestamp="${timestamp}">
                                 ${getRelativeTime(timestamp)}
                             </span>
                         </div>
-                        <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed mb-1">
+                        <p class="text-xs text-slate-800 dark:text-slate-200 leading-tight mb-0.5">
                             <strong>${emp.name}</strong>
                             <span class="text-slate-500 font-normal">· ${emp.role}</span>
                         </p>
-                        <p class="text-[11px] text-slate-500 flex items-center gap-1">
-                            <span class="material-symbols-outlined text-[13px]">location_on</span>
+                        <p class="text-[10px] text-slate-500 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[12px]">location_on</span>
                             ${emp.site}
                         </p>
                     </div>
@@ -956,13 +956,13 @@
 
             if (tempGrade === 'D') {
                 const reason = data.temperature < 18 ? 'Too Cold' : 'Too Hot';
-                alertHTML += `<tr><td class="px-4 py-2 text-xs">${timestamp}</td><td class="px-4 py-2"><span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-bold">DANGER</span></td><td class="px-4 py-2">Temperature ${data.temperature}°C - ${reason} (Grade D)</td></tr>`;
+                alertHTML += `<tr><td class="px-3 py-1.5 text-[10px]">${timestamp}</td><td class="px-3 py-1.5"><span class="bg-red-100 text-red-800 text-[10px] px-1.5 py-0.5 rounded font-bold">DANGER</span></td><td class="px-3 py-1.5 text-[10px]">Temperature ${data.temperature}°C - ${reason} (Grade D)</td></tr>`;
             }
             if (noiseGrade === 'D') {
-                alertHTML += `<tr><td class="px-4 py-2 text-xs">${timestamp}</td><td class="px-4 py-2"><span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-bold">DANGER</span></td><td class="px-4 py-2">Noise Level ${data.noise}dB - Hazardous (Grade D)</td></tr>`;
+                alertHTML += `<tr><td class="px-3 py-1.5 text-[10px]">${timestamp}</td><td class="px-3 py-1.5"><span class="bg-red-100 text-red-800 text-[10px] px-1.5 py-0.5 rounded font-bold">DANGER</span></td><td class="px-3 py-1.5 text-[10px]">Noise Level ${data.noise}dB - Hazardous (Grade D)</td></tr>`;
             }
             if (aqiGrade === 'D') {
-                alertHTML += `<tr><td class="px-4 py-2 text-xs">${timestamp}</td><td class="px-4 py-2"><span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-bold">DANGER</span></td><td class="px-4 py-2">Air Quality Index ${data.aqi} - Unhealthy (Grade D)</td></tr>`;
+                alertHTML += `<tr><td class="px-3 py-1.5 text-[10px]">${timestamp}</td><td class="px-3 py-1.5"><span class="bg-red-100 text-red-800 text-[10px] px-1.5 py-0.5 rounded font-bold">DANGER</span></td><td class="px-3 py-1.5 text-[10px]">Air Quality Index ${data.aqi} - Unhealthy (Grade D)</td></tr>`;
             }
 
             // Grade C (Warning) is NOT added to Recent System Alerts - only Grade D
@@ -1280,33 +1280,33 @@
             }
 
             return `
-                <details class="erk-card group bg-surface-light dark:bg-surface-dark rounded-xl border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden transition-all duration-300" data-emp-id="${emp.id || emp.name}">
-                    <summary class="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                        <div class="flex items-center gap-3 flex-1 min-w-0">
-                            <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold flex-shrink-0">${initials}</div>
+                <details class="erk-card group bg-surface-light dark:bg-surface-dark rounded-lg border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden transition-all duration-300" data-emp-id="${emp.id || emp.name}">
+                    <summary class="flex items-center justify-between p-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <div class="flex items-center gap-2 flex-1 min-w-0">
+                            <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold flex-shrink-0 text-xs">${initials}</div>
                             <div class="min-w-0 flex-1">
-                                <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">${emp.name || 'Unknown'}</h3>
-                                <p class="text-xs text-slate-500">${emp.role || 'Employee'}</p>
+                                <h3 class="text-xs font-bold text-slate-900 dark:text-white truncate">${emp.name || 'Unknown'}</h3>
+                                <p class="text-[10px] text-slate-500">${emp.role || 'Employee'}</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 flex-shrink-0 ml-2">
+                        <div class="flex items-center gap-2 flex-shrink-0 ml-2">
                             <div class="flex flex-col items-end">
-                                <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-0.5">ERKS</span>
+                                <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider mb-0.5">ERKS</span>
                                 <div class="flex items-center gap-1">
-                                    <span class="w-2 h-2 rounded-full ${config.color} ${status === 'D' ? 'animate-pulse' : ''}"></span>
-                                    <span class="text-xs font-bold ${config.text}">${config.label}</span>
+                                    <span class="w-1.5 h-1.5 rounded-full ${config.color} ${status === 'D' ? 'animate-pulse' : ''}"></span>
+                                    <span class="text-[10px] font-bold ${config.text}">${config.label}</span>
                                 </div>
                             </div>
-                            <div class="w-7 h-7 rounded-lg ${config.badge} flex items-center justify-center font-bold text-xs shadow-md">${status}</div>
-                            <span class="material-symbols-outlined text-slate-400 transform group-open:rotate-180 transition-transform">expand_more</span>
+                            <div class="w-6 h-6 rounded-md ${config.badge} flex items-center justify-center font-bold text-[10px] shadow-md">${status}</div>
+                            <span class="material-symbols-outlined text-slate-400 transform group-open:rotate-180 transition-transform text-base">expand_more</span>
                         </div>
                     </summary>
-                    <div class="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
+                    <div class="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
                         <!-- Location & Stars -->
-                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200 dark:border-slate-700">
-                            <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 text-xs">
-                                <span class="material-symbols-outlined text-sm text-slate-400">location_on</span>
-                                <span class="truncate max-w-[120px]">${emp.site || 'Unknown'}</span>
+                        <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-200 dark:border-slate-700">
+                            <div class="flex items-center gap-1 text-slate-600 dark:text-slate-300 text-[10px]">
+                                <span class="material-symbols-outlined text-xs text-slate-400">location_on</span>
+                                <span class="truncate max-w-[100px]">${emp.site || 'Unknown'}</span>
                             </div>
                             <div class="flex items-center gap-0.5">${stars}</div>
                         </div>
