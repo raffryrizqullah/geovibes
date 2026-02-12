@@ -172,40 +172,6 @@ def add_employee(employee: Dict) -> Tuple[bool, str, Optional[int]]:
         return False, "Failed to save data", None
 
 
-def update_employee_scores(emp_id: int, scores: Dict) -> Tuple[bool, str]:
-    """
-    Update employee scores.
-    
-    Args:
-        emp_id: Employee ID
-        scores: Dict dengan d1-d11
-    
-    Returns:
-        Tuple[bool, str]: (success, message)
-    """
-    # Validate scores
-    is_valid, error_msg = validate_scores(scores)
-    if not is_valid:
-        return False, error_msg
-    
-    data = load_data()
-    found = False
-    
-    for employee in data:
-        if employee.get('id') == emp_id:
-            employee['scores'] = scores
-            found = True
-            break
-    
-    if not found:
-        return False, f"Employee ID {emp_id} not found"
-    
-    if save_data(data):
-        return True, "Scores updated successfully"
-    else:
-        return False, "Failed to save data"
-
-
 def update_employee_env(emp_id: int, env: Dict) -> Tuple[bool, str]:
     """
     Update employee environment sensors.
@@ -236,30 +202,6 @@ def update_employee_env(emp_id: int, env: Dict) -> Tuple[bool, str]:
     
     if save_data(data):
         return True, "Environment data updated successfully"
-    else:
-        return False, "Failed to save data"
-
-
-def delete_employee(emp_id: int) -> Tuple[bool, str]:
-    """
-    Delete employee by ID.
-    
-    Args:
-        emp_id: Employee ID
-    
-    Returns:
-        Tuple[bool, str]: (success, message)
-    """
-    data = load_data()
-    initial_count = len(data)
-    
-    data = [emp for emp in data if emp.get('id') != emp_id]
-    
-    if len(data) == initial_count:
-        return False, f"Employee ID {emp_id} not found"
-    
-    if save_data(data):
-        return True, "Employee deleted successfully"
     else:
         return False, "Failed to save data"
 

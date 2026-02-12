@@ -29,23 +29,6 @@ from .constants import (
 # HELPER FUNCTIONS
 # ========================================
 
-def calculate_dimension_score(item1: int, item2: int) -> float:
-    """
-    Hitung skor 1 dimensi dari 2 item.
-    
-    Args:
-        item1: Skor item pertama (1-5)
-        item2: Skor item kedua (1-5)
-    
-    Returns:
-        float: Rata-rata kedua item
-    """
-    if not (1 <= item1 <= 5 and 1 <= item2 <= 5):
-        raise ValueError(f"Item scores must be between 1-5, got {item1}, {item2}")
-    
-    return (item1 + item2) / 2
-
-
 def reverse_score(score: int) -> int:
     """
     Reverse scoring untuk dimensi negatif (D6).
@@ -595,9 +578,6 @@ def process_employee_data(employee: dict) -> dict:
     
     # Determine Pattern ERKS (4 pillars)
     pattern = determine_pattern(pilar_e, pilar_r, pilar_k, pilar_s)
-    
-    # Calculate Overall Well-being
-    wellbeing = calculate_overall_wellbeing(pilar_e, pilar_r, pilar_k)
     
     # Check Risks
     psych_alerts = check_hard_floor(pilar_e, pilar_r, pilar_k)
