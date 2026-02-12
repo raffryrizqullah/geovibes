@@ -13,17 +13,41 @@ def api_dashboard_data():
     """
     GET processed dashboard data dengan E-R-K calculations.
     
+    Query Params:
+        pattern (str): Filter by pattern type (A, B, C, D, or all)
+        site (str): Filter by site location
+        search (str): Search by employee name (case-insensitive)
+    
     Returns:
         JSON: {
             'success': True,
-            'employees': [...],  # With pillars E-R-K
-            'risk_summary': {...}
+            'employees': [...],  # With pillars E-R-K (filtered)
+            'risk_summary': {...},
+            'filters': {...}  # Applied filters info
         }
     """
     try:
+        # Get all processed profiles
         employees = dm.get_all_profiles()
         
-        # Summary statistics
+        # Get filter params from query string
+        pattern_filter = request.args.get('pattern', 'all').upper()
+        site_filter = request.args.get('site', 'all')
+        search_query = request.args.get('search', '').lower().strip()
+        
+        # Apply Pattern filter
+        if pattern_filter != 'ALL' and pattern_filter in ['A', 'B', 'C', 'D']:
+            employees = [emp for emp in employees if emp['pattern']['type'] == pattern_filter]
+        
+        # Apply Site filter
+        if site_filter != 'all':
+            employees = [emp for emp in employees if emp.get('site') == site_filter]
+        
+        # Apply Search filter (name contains query)
+        if search_query:
+            employees = [emp for emp in employees if search_query in emp.get('name', '').lower()]
+        
+        # Summary statistics (based on filtered results)
         total_employees = len(employees)
         critical_count = sum(1 for emp in employees if emp['pattern']['type'] == 'D')
         warning_count = sum(1 for emp in employees if emp['pattern']['type'] == 'C')
@@ -37,6 +61,11 @@ def api_dashboard_data():
                 'critical': critical_count,
                 'warning': warning_count,
                 'at_risk': risk_count
+            },
+            'filters': {
+                'pattern': pattern_filter,
+                'site': site_filter,
+                'search': search_query
             }
         })
     except Exception as e:

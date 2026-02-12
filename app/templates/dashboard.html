@@ -32,6 +32,47 @@
     </nav>
 
     <!-- ============================================================ -->
+    <!-- FILTER BAR - Employee Filter Controls -->
+    <!-- ============================================================ -->
+    <div id="filter-bar" class="filter-bar-container">
+        <div class="filter-bar">
+            <!-- Pattern Filter Pills -->
+            <div class="filter-group">
+                <span class="filter-label">Pattern:</span>
+                <div class="filter-pills">
+                    <button class="filter-pill active" data-filter="pattern" data-value="all">All</button>
+                    <button class="filter-pill" data-filter="pattern" data-value="A">A</button>
+                    <button class="filter-pill" data-filter="pattern" data-value="B">B</button>
+                    <button class="filter-pill" data-filter="pattern" data-value="C">C</button>
+                    <button class="filter-pill" data-filter="pattern" data-value="D">D</button>
+                </div>
+            </div>
+            
+            <!-- Site Filter Dropdown -->
+            <div class="filter-group">
+                <span class="filter-label">Location:</span>
+                <select id="filter-site" class="filter-select" data-filter="site">
+                    <option value="all">All Locations</option>
+                    <option value="Pit Alpha">Pit Alpha</option>
+                    <option value="Quarry B">Quarry B</option>
+                    <option value="Workshop Utama">Workshop Utama</option>
+                    <option value="Office Pusat">Office Pusat</option>
+                </select>
+            </div>
+            
+            <!-- Search Input -->
+            <div class="filter-group filter-search">
+                <input type="text" id="filter-search" class="filter-input" placeholder="🔍 Search employee..." data-filter="search">
+            </div>
+            
+            <!-- Clear Filters Button (hidden by default) -->
+            <button id="clear-filters" class="filter-clear-btn" style="display: none;">
+                Clear Filters
+            </button>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
     <!-- SECTION 1: DASHBOARD VIEW (Default Active) -->
     <!-- ============================================================ -->
     <div id="dashboard-view" class="view-section active" role="tabpanel" aria-labelledby="tab-dashboard" tabindex="0">

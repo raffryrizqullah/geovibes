@@ -1,4 +1,193 @@
 // ========================================
+// FILTER STATE MANAGEMENT
+// ========================================
+const FILTER_STORAGE_KEY = 'geovibes_filters';
+
+// Filter state
+let filterState = {
+    pattern: 'all',    // 'all' | 'A' | 'B' | 'C' | 'D'
+    site: 'all',       // 'all' | 'Pit Alpha' | 'Quarry B' | 'Workshop Utama' | 'Office Pusat'
+    search: ''         // string
+};
+
+// Debounce timer for search input
+let searchDebounceTimer = null;
+
+/**
+ * Load filter state from localStorage
+ */
+function loadFilterState() {
+    try {
+        const saved = localStorage.getItem(FILTER_STORAGE_KEY);
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            filterState = { ...filterState, ...parsed };
+        }
+    } catch (e) {
+        console.warn('Failed to load filter state:', e);
+    }
+}
+
+/**
+ * Save filter state to localStorage
+ */
+function saveFilterState() {
+    try {
+        localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(filterState));
+    } catch (e) {
+        console.warn('Failed to save filter state:', e);
+    }
+}
+
+/**
+ * Update filter UI to match current state
+ */
+function updateFilterUI() {
+    // Update pattern pills
+    document.querySelectorAll('.filter-pill[data-filter="pattern"]').forEach(pill => {
+        pill.classList.toggle('active', pill.dataset.value === filterState.pattern);
+    });
+    
+    // Update site select
+    const siteSelect = document.getElementById('filter-site');
+    if (siteSelect) {
+        siteSelect.value = filterState.site;
+    }
+    
+    // Update search input
+    const searchInput = document.getElementById('filter-search');
+    if (searchInput) {
+        searchInput.value = filterState.search;
+    }
+    
+    // Show/hide clear button
+    const clearBtn = document.getElementById('clear-filters');
+    if (clearBtn) {
+        const hasActiveFilters = filterState.pattern !== 'all' || 
+                                  filterState.site !== 'all' || 
+                                  filterState.search !== '';
+        clearBtn.style.display = hasActiveFilters ? 'inline-block' : 'none';
+    }
+}
+
+/**
+ * Build query string from filter state
+ */
+function buildQueryString() {
+    const params = new URLSearchParams();
+    
+    if (filterState.pattern !== 'all') {
+        params.append('pattern', filterState.pattern);
+    }
+    if (filterState.site !== 'all') {
+        params.append('site', filterState.site);
+    }
+    if (filterState.search.trim()) {
+        params.append('search', filterState.search.trim());
+    }
+    
+    return params.toString() ? `?${params.toString()}` : '';
+}
+
+/**
+ * Load dashboard data with applied filters
+ */
+async function loadDashboardDataWithFilters() {
+    try {
+        const queryString = buildQueryString();
+        const response = await fetch(`/api/dashboard-data${queryString}`);
+        const result = await response.json();
+        
+        if (result.success) {
+            employeesData = result.employees;
+            
+            // Render components with filtered data
+            renderRiskAlerts(result.employees);
+            renderMap(result.employees);
+            renderEmployeeCards(result.employees);
+            
+            // Update filter UI
+            updateFilterUI();
+        } else {
+            showToast('❌ Error loading data: ' + result.message, 'error');
+        }
+    } catch (error) {
+        console.error('Failed to load dashboard data:', error);
+        showToast('❌ Network error', 'error');
+    }
+}
+
+/**
+ * Apply filter and reload data
+ */
+function applyFilter(filterType, value) {
+    filterState[filterType] = value;
+    saveFilterState();
+    loadDashboardDataWithFilters();
+}
+
+/**
+ * Clear all filters
+ */
+function clearAllFilters() {
+    filterState = {
+        pattern: 'all',
+        site: 'all',
+        search: ''
+    };
+    saveFilterState();
+    updateFilterUI();
+    loadDashboardDataWithFilters();
+}
+
+/**
+ * Initialize filter event listeners
+ */
+function initFilters() {
+    // Load saved state
+    loadFilterState();
+    
+    // Pattern pills
+    document.querySelectorAll('.filter-pill[data-filter="pattern"]').forEach(pill => {
+        pill.addEventListener('click', () => {
+            const value = pill.dataset.value;
+            applyFilter('pattern', value);
+        });
+    });
+    
+    // Site select
+    const siteSelect = document.getElementById('filter-site');
+    if (siteSelect) {
+        siteSelect.addEventListener('change', (e) => {
+            applyFilter('site', e.target.value);
+        });
+    }
+    
+    // Search input with debounce
+    const searchInput = document.getElementById('filter-search');
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            const value = e.target.value;
+            
+            // Debounce: wait 300ms after user stops typing
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                applyFilter('search', value);
+            }, 300);
+        });
+    }
+    
+    // Clear filters button
+    const clearBtn = document.getElementById('clear-filters');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', clearAllFilters);
+    }
+    
+    // Update UI to match loaded state
+    updateFilterUI();
+}
+
+// ========================================
 // GLOBAL VARIABLES & STATE
 // ========================================
 let map;
@@ -95,24 +284,8 @@ function getThresholdText(value, threshold, type) {
 // AJAX - LOAD DASHBOARD DATA
 // ========================================
 async function loadDashboardData() {
-    try {
-        const response = await fetch('/api/dashboard-data');
-        const result = await response.json();
-        
-        if (result.success) {
-            employeesData = result.employees;
-            
-            // Render components
-            renderRiskAlerts(result.employees);
-            renderMap(result.employees);
-            renderEmployeeCards(result.employees);
-        } else {
-            showToast('❌ Error loading data: ' + result.message, 'error');
-        }
-    } catch (error) {
-        console.error('Failed to load dashboard data:', error);
-        showToast('❌ Network error', 'error');
-    }
+    // Use filtered version instead
+    await loadDashboardDataWithFilters();
 }
 
 // ========================================
@@ -451,7 +624,10 @@ async function updateSensor(userId, sensorData) {
 // ========================================
 document.addEventListener('DOMContentLoaded', function() {
     
-    // 1. Load Dashboard Data
+    // 1. Initialize Filters (before loading data)
+    initFilters();
+    
+    // 2. Load Dashboard Data (with filters applied)
     loadDashboardData();
     
     // 2. Form Submit Handler (Kuesioner)

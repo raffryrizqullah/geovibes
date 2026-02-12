@@ -48,148 +48,182 @@
     color: #999;
 }
 
-.bg-gray-light {
-    background: #F4F6F7;
+/* ======================================== */
+/* FILTER BAR STYLES */
+/* ======================================== */
+
+.filter-bar-container {
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 12px 24px;
+    position: sticky;
+    top: 64px; /* Below navbar */
+    z-index: 100;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
-.bg-green-light {
-    background: #E8F6F3;
-}
-
-.bg-yellow-light {
-    background: #FFF9E6;
-}
-
-.border-left-green {
-    border-left: 4px solid #1ABC9C;
-}
-
-.border-left-red {
-    border-left: 4px solid #E74C3C;
-}
-
-.border-yellow {
-    border: 1px solid #F1C40F;
-}
-
-.bg-white {
-    background: white;
-}
-
-.p-15 {
-    padding: 15px;
-}
-
-.rounded-8 {
-    border-radius: 8px;
-}
-
-.border-ddd {
-    border: 1px solid #ddd;
-}
-
-.flex-between-center {
+.filter-bar {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    max-width: 1400px;
+    margin: 0 auto;
 }
 
-.flex-gap-10 {
+.filter-group {
     display: flex;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
 }
 
-.text-small {
+.filter-label {
     font-size: 0.85rem;
+    font-weight: 600;
+    color: #6b7280;
+    white-space: nowrap;
 }
 
-.text-smaller {
-    font-size: 0.75rem;
+/* Pattern Pills */
+.filter-pills {
+    display: flex;
+    gap: 6px;
 }
 
-.text-medium {
-    font-size: 0.9rem;
-}
-
-.btn-green {
-    background: #1ABC9C;
-}
-
-.btn-blue {
-    background: #3498DB;
-    color: white;
-}
-
-.btn-gray {
-    background: #95A5A6;
-    color: white;
-}
-
-.btn-orange {
-    background: #F39C12;
-}
-
-/* Specific colors for sensor labels */
-.color-red {
-    color: #E74C3C;
-}
-
-.color-orange {
-    color: #E67E22;
-}
-
-.color-gray {
-    color: #95A5A6;
-}
-
-.float-right {
-    float: right;
-}
-
-.font-bold {
-    font-weight: bold;
-}
-
-.opacity-80 {
-    opacity: 0.8;
-}
-
-/* Button overrides for specific buttons */
-.btn-detect {
-    background: #1ABC9C;
-}
-
-.btn-refresh {
-    flex: 1;
-    padding: 8px;
-    background: #3498DB;
-    color: white;
-    border: none;
-    border-radius: 6px;
+.filter-pill {
+    padding: 6px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #374151;
+    font-size: 0.8rem;
+    font-weight: 500;
     cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-.btn-manual {
-    flex: 1;
-    padding: 8px;
-    background: #95A5A6;
-    color: white;
-    border: none;
+.filter-pill:hover {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+}
+
+.filter-pill.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
+/* Pattern-specific colors when active */
+.filter-pill[data-value="A"].active {
+    background: #22c55e;
+    border-color: #22c55e;
+}
+
+.filter-pill[data-value="B"].active {
+    background: #3b82f6;
+    border-color: #3b82f6;
+}
+
+.filter-pill[data-value="C"].active {
+    background: #f59e0b;
+    border-color: #f59e0b;
+}
+
+.filter-pill[data-value="D"].active {
+    background: #ef4444;
+    border-color: #ef4444;
+}
+
+/* Select Dropdown */
+.filter-select {
+    padding: 6px 12px;
+    border: 1px solid #d1d5db;
     border-radius: 6px;
+    background: #ffffff;
+    color: #374151;
+    font-size: 0.85rem;
     cursor: pointer;
+    min-width: 150px;
 }
 
-.accuracy-badge {
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 0.75rem;
+.filter-select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
-.btn-submit-large {
-    font-size: 1.1rem;
-    padding: 15px;
+/* Search Input */
+.filter-search {
+    flex: 1;
+    min-width: 200px;
+    max-width: 300px;
 }
 
-.mb-50 {
-    margin-bottom: 50px;
+.filter-input {
+    width: 100%;
+    padding: 6px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.filter-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.filter-input::placeholder {
+    color: #9ca3af;
+}
+
+/* Clear Filters Button */
+.filter-clear-btn {
+    padding: 6px 14px;
+    border: 1px solid #ef4444;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #ef4444;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-clear-btn:hover {
+    background: #fef2f2;
+}
+
+/* ======================================== */
+/* RESPONSIVE FILTER BAR */
+/* ======================================== */
+
+@media (max-width: 768px) {
+    .filter-bar-container {
+        padding: 10px 16px;
+        top: 56px;
+    }
+    
+    .filter-bar {
+        gap: 12px;
+    }
+    
+    .filter-group {
+        width: 100%;
+    }
+    
+    .filter-search {
+        max-width: none;
+        order: -1; /* Move search to top on mobile */
+    }
+    
+    .filter-pills {
+        flex-wrap: wrap;
+    }
+    
+    .filter-pill {
+        padding: 5px 12px;
+        font-size: 0.75rem;
+    }
 }
