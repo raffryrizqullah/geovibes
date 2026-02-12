@@ -1067,7 +1067,11 @@
                             borderColor: isDark ? '#334155' : '#e2e8f0',
                             borderWidth: 1,
                             padding: 12,
+                            cornerRadius: 8,
+                            titleFont: { family: 'Inter', size: 13, weight: '600' },
+                            bodyFont: { family: 'Inter', size: 12 },
                             displayColors: true,
+                            boxPadding: 4,
                             callbacks: {
                                 label: function(context) {
                                     let label = context.dataset.label || '';
@@ -1206,8 +1210,13 @@
         // ERK TAB - Employee Data
         // ========================================
         async function loadEmployeeData() {
+            // Keep skeletons visible until data loads, or restore them if container is empty
             const container = document.getElementById('erk-list');
-            container.innerHTML = '<div class="col-span-full text-center py-8"><span class="material-symbols-outlined animate-spin text-4xl text-primary">refresh</span><p class="mt-2 text-slate-500">Loading...</p></div>';
+            if (!container.querySelector('.skeleton')) {
+                // Restore skeletons if needed (e.g. on manual refresh)
+                // This part is handled by the initial HTML, but if we need to re-show them:
+                // container.innerHTML = ... (skeleton HTML)
+            }
 
             try {
                 const response = await fetch('/api/dashboard-data');
