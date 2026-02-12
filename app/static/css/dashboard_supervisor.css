@@ -134,6 +134,17 @@ details[open] summary ~ * {
     width: 100%;
     z-index: 1;
 }
+
+/* Ensure ERK map doesn't overlap sidebar */
+#erk-wellness-map .leaflet-pane,
+#erk-wellness-map .leaflet-control {
+    z-index: 1 !important;
+}
+
+#erk-wellness-map {
+    position: relative;
+    z-index: 1;
+}
 .wellness-marker {
     border-radius: 50%;
     border: 3px solid white;

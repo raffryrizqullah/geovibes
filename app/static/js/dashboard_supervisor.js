@@ -96,14 +96,17 @@
                 }, 100);
             } else if (tabName === 'erk') {
                 loadEmployeeData();
-                // Initialize ERK wellness map
+                // Initialize ERK wellness map - use longer timeout to ensure container is visible
                 setTimeout(() => {
                     if (!erkWellnessMap) {
                         initERKWellnessMap();
                     } else {
+                        // Force map refresh
                         erkWellnessMap.invalidateSize();
+                        // Refresh data to ensure markers are current
+                        loadERKMapData();
                     }
-                }, 100);
+                }, 300);
             }
         }
 
@@ -209,11 +212,28 @@
         // ========================================
         // ERK WELLNESS MAP FUNCTIONS
         // ========================================
+        let erkMarkerClusterGroup = null;
+
         function initERKWellnessMap() {
             if (erkWellnessMap) return; // Already initialized
 
+            const mapContainer = document.getElementById('erk-wellness-map');
+            if (!mapContainer) {
+                console.error('ERK map container not found');
+                return;
+            }
+
+            // Ensure container has dimensions before initializing
+            mapContainer.style.height = '100%';
+            mapContainer.style.width = '100%';
+
             // Initialize Leaflet map centered on Indonesia
-            erkWellnessMap = L.map('erk-wellness-map').setView([-2.5489, 117.8500], 5);
+            erkWellnessMap = L.map('erk-wellness-map', {
+                center: [-2.5489, 117.8500],
+                zoom: 5,
+                zoomControl: true,
+                attributionControl: true
+            });
 
             // Add OpenStreetMap tile layer
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -221,8 +241,45 @@
                 maxZoom: 19
             }).addTo(erkWellnessMap);
 
+            // Initialize marker clustering for ERK map
+            initERKMarkerClustering();
+
             // Load initial data
             loadERKMapData();
+
+            // Force a resize after initialization to ensure proper rendering
+            setTimeout(() => {
+                erkWellnessMap.invalidateSize();
+            }, 100);
+        }
+
+        // Initialize marker clustering for ERK map
+        function initERKMarkerClustering() {
+            if (erkMarkerClusterGroup) return;
+            
+            erkMarkerClusterGroup = L.markerClusterGroup({
+                chunkedLoading: true,
+                spiderfyOnMaxZoom: true,
+                showCoverageOnHover: true,
+                zoomToBoundsOnClick: true,
+                maxClusterRadius: 80,
+                iconCreateFunction: function(cluster) {
+                    const childCount = cluster.getChildCount();
+                    let c = ' marker-cluster-';
+                    if (childCount < 10) {
+                        c += 'small';
+                    } else if (childCount < 50) {
+                        c += 'medium';
+                    } else {
+                        c += 'large';
+                    }
+                    return new L.DivIcon({
+                        html: '<div><span>' + childCount + '</span></div>',
+                        className: 'marker-cluster' + c,
+                        iconSize: new L.Point(40, 40)
+                    });
+                }
+            });
         }
 
         async function loadERKMapData() {
@@ -250,6 +307,11 @@
             // Clear existing markers
             erkMapMarkers.forEach(marker => erkWellnessMap.removeLayer(marker));
             erkMapMarkers = [];
+            
+            // Clear clustering layer if exists
+            if (erkMarkerClusterGroup) {
+                erkMarkerClusterGroup.clearLayers();
+            }
 
             if (!employees || employees.length === 0) return;
 
@@ -257,6 +319,9 @@
 
             employees.forEach(emp => {
                 const status = emp.pattern?.type || 'B';
+                const colorClass = status === 'A' ? 'marker-optimal' :
+                                  status === 'B' ? 'marker-stable' :
+                                  status === 'C' ? 'marker-warning' : 'marker-critical';
 
                 const color = status === 'A' ? '#2ECC71' :
                              status === 'B' ? '#3498DB' :
@@ -266,72 +331,65 @@
                 const lat = emp.coords?.[0] || -2.5489 + (Math.random() - 0.5) * 4;
                 const lng = emp.coords?.[1] || 117.8500 + (Math.random() - 0.5) * 8;
 
-                // Create pulsing marker for critical status
-                const pulseClass = status === 'D' || status === 'C' ? 'marker-pulse' : '';
-
-                // Create custom icon
+                // Create custom icon (same as main map)
                 const customIcon = L.divIcon({
                     className: 'custom-div-icon',
-                    html: `
-                        <div style="position: relative;">
-                            ${status === 'D' ? '<div style="position: absolute; width: 30px; height: 30px; border-radius: 50%; background-color: ' + color + '; opacity: 0.4; animation: pulse 2s infinite; left: -5px; top: -5px;"></div>' : ''}
-                            <div style="width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.4); background-color: ${color}; position: relative; z-index: 2;"></div>
-                        </div>
-                    `,
+                    html: `<div class="wellness-marker ${colorClass}" style="width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3); background-color: ${color};"></div>`,
                     iconSize: [20, 20],
                     iconAnchor: [10, 10]
                 });
 
-                // Create marker with popup
+                // Create marker with popup (same popup style as main map)
                 const marker = L.marker([lat, lng], { icon: customIcon })
-                    .addTo(erkWellnessMap)
                     .bindPopup(`
-                        <div style="min-width: 180px; font-family: Inter, sans-serif;">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                <div style="width: 32px; height: 32px; border-radius: 50%; background: ${color}; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px;">
-                                    ${emp.name ? emp.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() : '??'}
+                        <div style="min-width: 200px;">
+                            <h3 style="font-weight: bold; margin-bottom: 5px; color: #1e293b;">${emp.name}</h3>
+                            <p style="font-size: 12px; color: #64748b; margin-bottom: 5px;">${emp.role || 'Employee'} - ${emp.site || 'Unknown'}</p>
+                            <div style="display: flex; gap: 8px; margin-top: 10px;">
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">E</div>
+                                    <div style="font-weight: bold; color: #2563EB; font-size: 12px;">${(emp.pillars?.E || 0).toFixed(1)}</div>
                                 </div>
-                                <div>
-                                    <h3 style="font-weight: bold; font-size: 14px; color: #1e293b; margin: 0;">${emp.name}</h3>
-                                    <p style="font-size: 11px; color: #64748b; margin: 0;">${emp.role || 'Employee'}</p>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">R</div>
+                                    <div style="font-weight: bold; color: #9333EA; font-size: 12px;">${(emp.pillars?.R || 0).toFixed(1)}</div>
                                 </div>
-                            </div>
-                            <p style="font-size: 11px; color: #64748b; margin-bottom: 10px; display: flex; align-items: center; gap: 4px;">
-                                <span style="font-size: 12px;">📍</span> ${emp.site || 'Unknown Location'}
-                            </p>
-                            <div style="display: flex; gap: 6px; margin-bottom: 10px;">
-                                <div style="flex: 1; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 6px 2px;">
-                                    <div style="font-size: 9px; color: #64748b; text-transform: uppercase;">E</div>
-                                    <div style="font-weight: bold; font-size: 12px; color: #2563EB;">${Math.round(emp.pillars?.E || 0)}%</div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">K</div>
+                                    <div style="font-weight: bold; color: #2ECC71; font-size: 12px;">${(emp.pillars?.K || 0).toFixed(1)}</div>
                                 </div>
-                                <div style="flex: 1; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 6px 2px;">
-                                    <div style="font-size: 9px; color: #64748b; text-transform: uppercase;">R</div>
-                                    <div style="font-weight: bold; font-size: 12px; color: #9333EA;">${Math.round(emp.pillars?.R || 0)}%</div>
-                                </div>
-                                <div style="flex: 1; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 6px 2px;">
-                                    <div style="font-size: 9px; color: #64748b; text-transform: uppercase;">K</div>
-                                    <div style="font-weight: bold; font-size: 12px; color: #2ECC71;">${Math.round(emp.pillars?.K || 0)}%</div>
-                                </div>
-                                <div style="flex: 1; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 6px 2px;">
-                                    <div style="font-size: 9px; color: #64748b; text-transform: uppercase;">S</div>
-                                    <div style="font-weight: bold; font-size: 12px; color: #f97316;">${Math.round(emp.pillars?.S || 0)}%</div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">S</div>
+                                    <div style="font-weight: bold; color: #f97316; font-size: 12px;">${(emp.pillars?.S || 0).toFixed(1)}</div>
                                 </div>
                             </div>
-                            <div style="text-align: center;">
-                                <span style="font-size: 10px; padding: 4px 12px; border-radius: 20px; color: white; background-color: ${color}; font-weight: 600; display: inline-block;">
-                                    ${status === 'A' ? '✓ Optimal' : status === 'B' ? '● Stable' : status === 'C' ? '⚠ Warning' : '✕ Critical'}
+                            <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
+                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 12px; color: white; background-color: ${color};">
+                                    ${status === 'A' ? 'Optimal' : status === 'B' ? 'Stable' : status === 'C' ? 'Warning' : 'Critical'}
                                 </span>
                             </div>
                         </div>
                     `);
 
+                // Always use clustering (same as main map)
+                if (erkMarkerClusterGroup) {
+                    erkMarkerClusterGroup.addLayer(marker);
+                } else {
+                    marker.addTo(erkWellnessMap);
+                }
+                
                 erkMapMarkers.push(marker);
                 bounds.extend([lat, lng]);
             });
 
+            // Always add cluster group to map
+            if (erkMarkerClusterGroup) {
+                erkWellnessMap.addLayer(erkMarkerClusterGroup);
+            }
+
             // Fit map to bounds if we have markers
             if (erkMapMarkers.length > 0) {
-                erkWellnessMap.fitBounds(bounds, { padding: [50, 50], maxZoom: 12 });
+                erkWellnessMap.fitBounds(bounds, { padding: [50, 50] });
             }
         }
 
@@ -2253,6 +2311,45 @@
                 );
             }
         };
+
+        // ========================================
+        // MOBILE MENU FUNCTIONS
+        // ========================================
+        function openMobileMenu() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            const backdrop = document.getElementById('mobile-menu-backdrop');
+            if (sidebar && backdrop) {
+                sidebar.classList.remove('-translate-x-full');
+                sidebar.classList.add('translate-x-0');
+                backdrop.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeMobileMenu() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            const backdrop = document.getElementById('mobile-menu-backdrop');
+            if (sidebar && backdrop) {
+                sidebar.classList.add('-translate-x-full');
+                sidebar.classList.remove('translate-x-0');
+                backdrop.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Close mobile menu when window is resized above mobile breakpoint
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) {
+                closeMobileMenu();
+            }
+        });
+
+        // Close mobile menu on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMobileMenu();
+            }
+        });
 
         // Mobile-specific UI enhancements
         function initMobileUI() {

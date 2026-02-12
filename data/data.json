@@ -1151,5 +1151,34 @@
             "pollution": 20
         },
         "id": 31
+    },
+    {
+        "name": "Irpan Panopto",
+        "position": "Engineering Staff",
+        "role": "Engineering Staff",
+        "site": "Faculty of Civil Engineering",
+        "coords": [
+            -7.6885,
+            110.4155
+        ],
+        "scores": {
+            "d1": 5.0,
+            "d2": 5.0,
+            "d3": 5.0,
+            "d4": 5.0,
+            "d5": 5.0,
+            "d6": 5.0,
+            "d7": 5.0,
+            "d8": 5.0,
+            "d9": 5.0,
+            "d10": 5.0,
+            "d11": 5.0
+        },
+        "env": {
+            "noise": 50,
+            "temp": 30,
+            "pollution": 20
+        },
+        "id": 32
     }
 ]

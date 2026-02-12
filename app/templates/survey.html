@@ -23,28 +23,39 @@
             to { opacity: 1; transform: translateY(0); }
         }
         
-        /* Likert radio styling */
+        /* Likert radio styling - Modern simplified design */
         .likert-radio {
             appearance: none;
-            width: 1.5rem;
-            height: 1.5rem;
-            border: 2px solid #cbd5e1;
+            width: 2.5rem;
+            height: 2.5rem;
+            border: 2px solid #e2e8f0;
             border-radius: 50%;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.2s ease;
+            background-color: white;
+            position: relative;
+        }
+        .likert-radio:hover {
+            border-color: #ff8800;
+            transform: scale(1.05);
         }
         .likert-radio:checked {
             background-color: #ff8800;
             border-color: #ff8800;
+            box-shadow: 0 4px 12px rgba(255, 136, 0, 0.4);
         }
-        .likert-radio:checked::after {
-            content: '';
-            display: block;
-            width: 0.5rem;
-            height: 0.5rem;
-            background: white;
-            border-radius: 50%;
-            margin: 0.35rem;
+        .likert-radio::before {
+            content: attr(value);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .likert-radio:checked::before {
+            color: white;
         }
         
         /* Review item styling */
@@ -77,8 +88,14 @@
     <header class="sticky top-0 z-50 bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-soft">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="h-16 flex items-center justify-between">
-                <!-- Logo -->
+                <!-- Back Button + Logo -->
                 <div class="flex items-center gap-3">
+                    <button type="button" onclick="handleBackToLogin()" 
+                        class="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary transition-colors rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                        <span class="hidden sm:inline">Back to Login</span>
+                    </button>
+                    <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
                     <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold shadow-lg">G</div>
                     <span class="text-xl font-bold text-slate-900 dark:text-white">Geo-Vibes Profile</span>
                 </div>
@@ -290,8 +307,7 @@
             <div id="step-{{ step_num }}" class="step-content">
                 <div class="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-soft border border-slate-200 dark:border-slate-800 overflow-hidden">
                     <div class="bg-primary p-6 text-white">
-                        <h2 class="text-2xl font-bold">{{ dim[0] }}</h2>
-                        <p class="text-white/80 mt-1">Jawablah pertanyaan berikut sesuai kondisi Anda.</p>
+                        <h2 class="text-2xl font-bold">Jawablah pertanyaan berikut sesuai kondisi Anda.</h2>
                     </div>
                     
                     <div class="p-6 space-y-8">
@@ -303,11 +319,11 @@
                                 <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Sangat Tidak Setuju</span>
                                 <div class="flex gap-3">
                                     {% for val in range(1, 6) %}
-                                    <label class="flex flex-col items-center gap-1 cursor-pointer group">
+                                    <label class="flex flex-col items-center gap-2 cursor-pointer group">
                                         <input type="radio" name="q{{ q_num }}" value="{{ val }}" required
                                             class="likert-radio"
                                             onchange="updateReview({{ q_num }}, {{ val }}, '{{ question[:50] }}...')">
-                                        <span class="text-xs text-slate-400 dark:text-slate-500 group-hover:text-primary transition-colors">{{ val }}</span>
+                                        <span class="text-xs font-medium text-slate-400 dark:text-slate-500 group-hover:text-primary transition-colors">{{ val }}</span>
                                     </label>
                                     {% endfor %}
                                 </div>
@@ -368,14 +384,7 @@
                             </div>
                         </div>
                         
-                        <!-- Submit Button -->
-                        <div class="pt-6 border-t border-slate-200 dark:border-slate-700">
-                            <button type="submit" 
-                                class="w-full flex justify-center items-center py-4 bg-primary hover:bg-primary-dark text-white rounded-xl font-bold text-lg shadow-lg transition-all transform hover:scale-[1.02]">
-                                <span class="material-symbols-outlined mr-2">send</span>
-                                Kirim Survey
-                            </button>
-                        </div>
+                        <!-- Note: Submit button moved to navigation area for better UX -->
                     </div>
                 </div>
             </div>
@@ -392,6 +401,12 @@
                     class="px-8 py-3 bg-primary hover:bg-primary-dark text-white rounded-xl font-medium transition-all transform hover:scale-[1.02] flex items-center gap-2">
                     Selanjutnya
                     <span class="material-symbols-outlined">arrow_forward</span>
+                </button>
+                
+                <button type="submit" id="submit-btn" 
+                    class="hidden px-8 py-3 bg-primary hover:bg-primary-dark text-white rounded-xl font-medium transition-all transform hover:scale-[1.02] flex items-center gap-2 shadow-lg">
+                    <span class="material-symbols-outlined">send</span>
+                    Kirim Survey
                 </button>
             </div>
         </form>
@@ -411,6 +426,14 @@
         const totalSteps = 13;
         const answers = {};
 
+        // Handle back to login with confirmation
+        function handleBackToLogin() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Redirect to login page
+                window.location.href = '/login';
+            }
+        }
+
         // Initialize
         document.addEventListener('DOMContentLoaded', function() {
             updateProgress();
@@ -427,10 +450,16 @@
         function updateButtons() {
             document.getElementById('prev-btn').disabled = currentStep === 1;
             const nextBtn = document.getElementById('next-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            
             if (currentStep === totalSteps) {
+                // On Review page (step 13): hide Next, show Submit
                 nextBtn.style.display = 'none';
+                submitBtn.style.display = 'flex';
             } else {
+                // On other pages: show Next, hide Submit
                 nextBtn.style.display = 'flex';
+                submitBtn.style.display = 'none';
                 nextBtn.innerHTML = currentStep === totalSteps - 1 ? 
                     'Review <span class="material-symbols-outlined">check_circle</span>' : 
                     'Selanjutnya <span class="material-symbols-outlined">arrow_forward</span>';
