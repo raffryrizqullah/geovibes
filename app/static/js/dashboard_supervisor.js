@@ -1326,6 +1326,7 @@
                 // Default: initialize map for overview
                 setTimeout(() => {
                     initMap();
+                    initMarkerClustering();
                     loadDashboardData();
                 }, 100);
             }
@@ -1338,3 +1339,1016 @@
         window.addEventListener('beforeunload', function() {
             socket.emit('stop_stream');
         });
+
+
+        // ========================================
+        // ENHANCED MAP FEATURES
+        // ========================================
+        let markerClusterGroup = null;
+        let isClusteringEnabled = true;
+
+        // Initialize marker clustering
+        function initMarkerClustering() {
+            if (markerClusterGroup) return;
+            
+            markerClusterGroup = L.markerClusterGroup({
+                chunkedLoading: true,
+                spiderfyOnMaxZoom: true,
+                showCoverageOnHover: true,
+                zoomToBoundsOnClick: true,
+                maxClusterRadius: 80,
+                iconCreateFunction: function(cluster) {
+                    const childCount = cluster.getChildCount();
+                    let c = ' marker-cluster-';
+                    if (childCount < 10) {
+                        c += 'small';
+                    } else if (childCount < 50) {
+                        c += 'medium';
+                    } else {
+                        c += 'large';
+                    }
+                    return new L.DivIcon({
+                        html: '<div><span>' + childCount + '</span></div>',
+                        className: 'marker-cluster' + c,
+                        iconSize: new L.Point(40, 40)
+                    });
+                }
+            });
+        }
+
+
+        // Override updateMapMarkers to support clustering
+        const originalUpdateMapMarkers = updateMapMarkers;
+        updateMapMarkers = function(employees) {
+            if (!wellnessMap) {
+                initMap();
+            }
+
+            // Clear existing markers
+            mapMarkers.forEach(marker => wellnessMap.removeLayer(marker));
+            mapMarkers = [];
+            
+            // Clear clustering layer if exists
+            if (markerClusterGroup) {
+                markerClusterGroup.clearLayers();
+            }
+
+            if (!employees || employees.length === 0) return;
+
+            const bounds = L.latLngBounds();
+
+            employees.forEach(emp => {
+                const status = emp.pattern?.type || 'B';
+                const colorClass = status === 'A' ? 'marker-optimal' :
+                                  status === 'B' ? 'marker-stable' :
+                                  status === 'C' ? 'marker-warning' : 'marker-critical';
+
+                const color = status === 'A' ? '#2ECC71' :
+                             status === 'B' ? '#3498DB' :
+                             status === 'C' ? '#F1C40F' : '#E74C3C';
+
+                const lat = emp.coords?.[0] || -2.5489 + (Math.random() - 0.5) * 4;
+                const lng = emp.coords?.[1] || 117.8500 + (Math.random() - 0.5) * 8;
+
+                const customIcon = L.divIcon({
+                    className: 'custom-div-icon',
+                    html: `<div class="wellness-marker ${colorClass}" style="width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3); background-color: ${color};"></div>`,
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10]
+                });
+
+                const marker = L.marker([lat, lng], { icon: customIcon })
+                    .bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h3 style="font-weight: bold; margin-bottom: 5px; color: #1e293b;">${emp.name}</h3>
+                            <p style="font-size: 12px; color: #64748b; margin-bottom: 5px;">${emp.role || 'Employee'} - ${emp.site || 'Unknown'}</p>
+                            <div style="display: flex; gap: 8px; margin-top: 10px;">
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">E</div>
+                                    <div style="font-weight: bold; color: #2563EB; font-size: 12px;">${(emp.pillars?.E || 0).toFixed(1)}</div>
+                                </div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">R</div>
+                                    <div style="font-weight: bold; color: #9333EA; font-size: 12px;">${(emp.pillars?.R || 0).toFixed(1)}</div>
+                                </div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">K</div>
+                                    <div style="font-weight: bold; color: #2ECC71; font-size: 12px;">${(emp.pillars?.K || 0).toFixed(1)}</div>
+                                </div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="font-size: 10px; color: #94a3b8;">S</div>
+                                    <div style="font-weight: bold; color: #f97316; font-size: 12px;">${(emp.pillars?.S || 0).toFixed(1)}</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
+                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 12px; color: white; background-color: ${color};">
+                                    ${status === 'A' ? 'Optimal' : status === 'B' ? 'Stable' : status === 'C' ? 'Warning' : 'Critical'}
+                                </span>
+                            </div>
+                        </div>
+                    `);
+
+                // Always use clustering
+                if (markerClusterGroup) {
+                    markerClusterGroup.addLayer(marker);
+                } else {
+                    marker.addTo(wellnessMap);
+                }
+                
+                mapMarkers.push(marker);
+                bounds.extend([lat, lng]);
+            });
+
+            // Always add cluster group to map
+            if (markerClusterGroup) {
+                wellnessMap.addLayer(markerClusterGroup);
+            }
+
+            // Fit map to bounds if we have markers
+            if (mapMarkers.length > 0) {
+                wellnessMap.fitBounds(bounds, { padding: [50, 50] });
+            }
+        };
+
+        // ========================================
+        // EXPORT & REPORTING FUNCTIONS
+        // ========================================
+        
+        // Loading indicator management
+        function showLoadingOverlay(message = 'Generating export...') {
+            let overlay = document.getElementById('export-loading-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'export-loading-overlay';
+                overlay.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[9999] transition-opacity duration-300';
+                overlay.innerHTML = `
+                    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl p-6 flex flex-col items-center gap-4 min-w-[200px]">
+                        <div class="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                        <span id="export-loading-message" class="text-sm font-medium text-slate-700 dark:text-slate-200">${message}</span>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+            } else {
+                document.getElementById('export-loading-message').textContent = message;
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+            }
+        }
+
+        function hideLoadingOverlay() {
+            const overlay = document.getElementById('export-loading-overlay');
+            if (overlay) {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => overlay.remove(), 300);
+            }
+        }
+
+        function toggleExportMenu() {
+            const menu = document.getElementById('export-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Close export menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('export-dropdown');
+            const menu = document.getElementById('export-menu');
+            if (dropdown && !dropdown.contains(event.target)) {
+                menu?.classList.add('hidden');
+            }
+        });
+
+        // Helper function to escape CSV values properly
+        function escapeCSV(value) {
+            if (value === null || value === undefined) return '';
+            const str = String(value);
+            // If value contains comma, quote, or newline, wrap in quotes and escape quotes
+            if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
+                return '"' + str.replace(/"/g, '""') + '"';
+            }
+            return str;
+        }
+
+        // Format date consistently
+        function formatExportDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            if (isNaN(date.getTime())) return dateString;
+            return date.toLocaleString('en-US', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+        }
+
+        // Get filter information for export metadata
+        function getFilterInfo() {
+            const filters = [];
+            if (currentPatternFilter && currentPatternFilter !== 'all') {
+                const patternLabels = { 'A': 'Optimal', 'B': 'Stable', 'C': 'Warning', 'D': 'Critical' };
+                filters.push(`Pattern: ${patternLabels[currentPatternFilter] || currentPatternFilter}`);
+            }
+            return filters.length > 0 ? filters.join(' | ') : 'None (All Data)';
+        }
+
+        // Generate filename with timestamp
+        function generateFilename(baseName, extension) {
+            const now = new Date();
+            const timestamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
+            return `${baseName}_${timestamp}.${extension}`;
+        }
+
+        // Calculate summary statistics
+        function calculateExportStats(employees) {
+            if (!employees || employees.length === 0) return null;
+            
+            const total = employees.length;
+            const critical = employees.filter(e => e.pattern?.type === 'D').length;
+            const warning = employees.filter(e => e.pattern?.type === 'C').length;
+            const stable = employees.filter(e => e.pattern?.type === 'B').length;
+            const optimal = employees.filter(e => e.pattern?.type === 'A').length;
+            const atRisk = employees.filter(e => e.has_risk).length;
+            
+            const avgOVR = employees.reduce((sum, e) => sum + (e.ovr || 0), 0) / total;
+            const avgE = employees.reduce((sum, e) => sum + (e.pillars?.E || 0), 0) / total;
+            const avgR = employees.reduce((sum, e) => sum + (e.pillars?.R || 0), 0) / total;
+            const avgK = employees.reduce((sum, e) => sum + (e.pillars?.K || 0), 0) / total;
+            const avgS = employees.reduce((sum, e) => sum + (e.pillars?.S || 0), 0) / total;
+            const avgTemp = employees.reduce((sum, e) => sum + (e.env?.temp || 25), 0) / total;
+            const avgNoise = employees.reduce((sum, e) => sum + (e.env?.noise || 50), 0) / total;
+            const avgAQI = employees.reduce((sum, e) => sum + (e.env?.pollution || 30), 0) / total;
+            
+            return {
+                total, critical, warning, stable, optimal, atRisk,
+                avgOVR, avgE, avgR, avgK, avgS, avgTemp, avgNoise, avgAQI
+            };
+        }
+
+        async function exportToCSV() {
+            // Validate data exists
+            if (!allEmployees || allEmployees.length === 0) {
+                showToast('No data available to export. Please ensure employee data is loaded.', 'warning');
+                return;
+            }
+
+            showLoadingOverlay('Generating CSV export...');
+            
+            // Use setTimeout to allow UI to update before processing
+            await new Promise(resolve => setTimeout(resolve, 100));
+
+            try {
+                const timestamp = new Date().toISOString();
+                const stats = calculateExportStats(allEmployees);
+                const filterInfo = getFilterInfo();
+
+                // Metadata rows
+                const metadata = [
+                    ['Geo-Vibes Employee Wellness Report'],
+                    ['Generated:', formatExportDate(timestamp)],
+                    ['Total Records:', allEmployees.length],
+                    ['Applied Filters:', filterInfo],
+                    [''] // Empty row before headers
+                ];
+
+                // Descriptive column headers
+                const headers = [
+                    'Employee ID',
+                    'Full Name',
+                    'Job Role',
+                    'Site Location',
+                    'Position',
+                    'Energy Score (E)',
+                    'Resilience Score (R)',
+                    'Kepuasan Score (K)',
+                    'Sensor Score (S)',
+                    'Pattern Type',
+                    'Pattern Description',
+                    'OVR Score (1-5)',
+                    'Well-being Percentage',
+                    'Risk Status',
+                    'Alert Count',
+                    'Submission Date',
+                    'Temperature (°C)',
+                    'Noise Level (dB)',
+                    'Air Quality Index'
+                ];
+
+                // Data rows with proper formatting
+                const dataRows = allEmployees.map(emp => [
+                    emp.id || '',
+                    emp.name || 'Unknown',
+                    emp.role || 'N/A',
+                    emp.site || 'N/A',
+                    emp.position || 'N/A',
+                    (emp.pillars?.E || 0).toFixed(2),
+                    (emp.pillars?.R || 0).toFixed(2),
+                    (emp.pillars?.K || 0).toFixed(2),
+                    (emp.pillars?.S || 0).toFixed(2),
+                    emp.pattern?.type || 'N/A',
+                    emp.pattern?.label || 'N/A',
+                    (emp.ovr || 0).toFixed(2),
+                    `${(emp.wellbeing?.percentage || 0).toFixed(1)}%`,
+                    emp.has_risk ? 'At Risk' : 'Normal',
+                    emp.alerts?.length || 0,
+                    formatExportDate(emp.submitted_at),
+                    (emp.env?.temp || 0).toFixed(1),
+                    Math.round(emp.env?.noise || 0),
+                    Math.round(emp.env?.pollution || 0)
+                ]);
+
+                // Summary statistics rows
+                const summaryRows = [
+                    [''],
+                    ['Summary Statistics'],
+                    ['Total Employees:', stats.total],
+                    ['Optimal (A):', stats.optimal],
+                    ['Stable (B):', stats.stable],
+                    ['Warning (C):', stats.warning],
+                    ['Critical (D):', stats.critical],
+                    ['At Risk:', stats.atRisk],
+                    [''],
+                    ['Average OVR Score:', stats.avgOVR.toFixed(2)],
+                    ['Average Energy (E):', stats.avgE.toFixed(2)],
+                    ['Average Resilience (R):', stats.avgR.toFixed(2)],
+                    ['Average Kepuasan (K):', stats.avgK.toFixed(2)],
+                    ['Average Sensor (S):', stats.avgS.toFixed(2)],
+                    [''],
+                    ['Average Temperature:', stats.avgTemp.toFixed(1) + ' °C'],
+                    ['Average Noise:', Math.round(stats.avgNoise) + ' dB'],
+                    ['Average AQI:', Math.round(stats.avgAQI)]
+                ];
+
+                // Combine all rows
+                const allRows = [...metadata, headers, ...dataRows, ...summaryRows];
+                
+                // Escape and join rows
+                const csvContent = allRows.map(row => 
+                    row.map(cell => escapeCSV(cell)).join(',')
+                ).join('\r\n');
+
+                // Add UTF-8 BOM for Excel compatibility
+                const BOM = '\uFEFF';
+                const finalContent = BOM + csvContent;
+
+                downloadFile(finalContent, generateFilename('geovibes-wellness-report', 'csv'), 'text/csv;charset=utf-8');
+                showToast(`CSV exported successfully: ${allEmployees.length} records`, 'success');
+                toggleExportMenu();
+            } catch (error) {
+                console.error('CSV export error:', error);
+                showToast('Failed to generate CSV export. Please try again.', 'critical');
+            } finally {
+                hideLoadingOverlay();
+            }
+        }
+
+        async function exportToExcel() {
+            // Validate data exists
+            if (!allEmployees || allEmployees.length === 0) {
+                showToast('No data available to export. Please ensure employee data is loaded.', 'warning');
+                return;
+            }
+
+            // Check if SheetJS is available
+            if (typeof XLSX === 'undefined') {
+                showToast('Excel export library not loaded. Please refresh the page.', 'critical');
+                return;
+            }
+
+            showLoadingOverlay('Generating Excel workbook...');
+            
+            await new Promise(resolve => setTimeout(resolve, 100));
+
+            try {
+                const timestamp = new Date();
+                const stats = calculateExportStats(allEmployees);
+                const filterInfo = getFilterInfo();
+
+                // Create workbook
+                const wb = XLSX.utils.book_new();
+                wb.Props = {
+                    Title: 'Geo-Vibes Wellness Report',
+                    Subject: 'Employee Wellness Data',
+                    Author: 'Geo-Vibes System',
+                    CreatedDate: timestamp
+                };
+
+                // ========== DATA SHEET ==========
+                const dataRows = allEmployees.map(emp => ({
+                    'Employee ID': emp.id || '',
+                    'Full Name': emp.name || 'Unknown',
+                    'Job Role': emp.role || 'N/A',
+                    'Site Location': emp.site || 'N/A',
+                    'Position': emp.position || 'N/A',
+                    'Energy Score (E)': Number((emp.pillars?.E || 0).toFixed(2)),
+                    'Resilience Score (R)': Number((emp.pillars?.R || 0).toFixed(2)),
+                    'Kepuasan Score (K)': Number((emp.pillars?.K || 0).toFixed(2)),
+                    'Sensor Score (S)': Number((emp.pillars?.S || 0).toFixed(2)),
+                    'Pattern Type': emp.pattern?.type || 'N/A',
+                    'Pattern Description': emp.pattern?.label || 'N/A',
+                    'OVR Score (1-5)': Number((emp.ovr || 0).toFixed(2)),
+                    'Well-being %': Number((emp.wellbeing?.percentage || 0).toFixed(1)),
+                    'Risk Status': emp.has_risk ? 'At Risk' : 'Normal',
+                    'Alert Count': emp.alerts?.length || 0,
+                    'Submission Date': emp.submitted_at ? new Date(emp.submitted_at) : null,
+                    'Temperature (°C)': Number((emp.env?.temp || 0).toFixed(1)),
+                    'Noise Level (dB)': Math.round(emp.env?.noise || 0),
+                    'AQI': Math.round(emp.env?.pollution || 0)
+                }));
+
+                const wsData = XLSX.utils.json_to_sheet(dataRows);
+
+                // Apply header styling
+                const headerRange = XLSX.utils.decode_range(wsData['!ref']);
+                const headerCells = ['A1', 'B1', 'C1', 'D1', 'E1', 'F1', 'G1', 'H1', 'I1', 'J1', 'K1', 'L1', 'M1', 'N1', 'O1', 'P1', 'Q1', 'R1', 'S1'];
+                
+                headerCells.forEach(cell => {
+                    if (!wsData[cell]) wsData[cell] = {};
+                    wsData[cell].s = {
+                        font: { bold: true, color: { rgb: 'FFFFFF' } },
+                        fill: { fgColor: { rgb: 'FF8800' } },
+                        alignment: { horizontal: 'center', vertical: 'center' },
+                        border: {
+                            bottom: { style: 'thin', color: { rgb: '000000' } }
+                        }
+                    };
+                });
+
+                // Auto-size columns based on content
+                const colWidths = [
+                    { wch: 12 }, // Employee ID
+                    { wch: 25 }, // Full Name
+                    { wch: 18 }, // Job Role
+                    { wch: 25 }, // Site Location
+                    { wch: 18 }, // Position
+                    { wch: 15 }, // Energy Score
+                    { wch: 17 }, // Resilience Score
+                    { wch: 17 }, // Kepuasan Score
+                    { wch: 15 }, // Sensor Score
+                    { wch: 12 }, // Pattern Type
+                    { wch: 20 }, // Pattern Description
+                    { wch: 14 }, // OVR Score
+                    { wch: 14 }, // Well-being %
+                    { wch: 12 }, // Risk Status
+                    { wch: 12 }, // Alert Count
+                    { wch: 20 }, // Submission Date
+                    { wch: 16 }, // Temperature
+                    { wch: 16 }, // Noise Level
+                    { wch: 10 }  // AQI
+                ];
+                wsData['!cols'] = colWidths;
+
+                // Freeze header row
+                wsData['!freeze'] = { xSplit: 0, ySplit: 1, topLeftCell: 'A2' };
+
+                // Add filters to header row
+                wsData['!autofilter'] = { ref: wsData['!ref'] };
+
+                XLSX.utils.book_append_sheet(wb, wsData, 'Wellness Data');
+
+                // ========== SUMMARY SHEET ==========
+                const summaryData = [
+                    { 'Metric': 'Report Generated', 'Value': formatExportDate(timestamp) },
+                    { 'Metric': 'Total Employees', 'Value': stats.total },
+                    { 'Metric': '', 'Value': '' },
+                    { 'Metric': 'Status Distribution', 'Value': '' },
+                    { 'Metric': '  Optimal (A)', 'Value': stats.optimal },
+                    { 'Metric': '  Stable (B)', 'Value': stats.stable },
+                    { 'Metric': '  Warning (C)', 'Value': stats.warning },
+                    { 'Metric': '  Critical (D)', 'Value': stats.critical },
+                    { 'Metric': '', 'Value': '' },
+                    { 'Metric': 'Risk Analysis', 'Value': '' },
+                    { 'Metric': '  At Risk Employees', 'Value': stats.atRisk },
+                    { 'Metric': '', 'Value': '' },
+                    { 'Metric': 'Average Scores', 'Value': '' },
+                    { 'Metric': '  OVR Score', 'Value': stats.avgOVR.toFixed(2) },
+                    { 'Metric': '  Energy (E)', 'Value': stats.avgE.toFixed(2) },
+                    { 'Metric': '  Resilience (R)', 'Value': stats.avgR.toFixed(2) },
+                    { 'Metric': '  Kepuasan (K)', 'Value': stats.avgK.toFixed(2) },
+                    { 'Metric': '  Sensor (S)', 'Value': stats.avgS.toFixed(2) },
+                    { 'Metric': '', 'Value': '' },
+                    { 'Metric': 'Environmental Averages', 'Value': '' },
+                    { 'Metric': '  Temperature', 'Value': stats.avgTemp.toFixed(1) + ' °C' },
+                    { 'Metric': '  Noise Level', 'Value': Math.round(stats.avgNoise) + ' dB' },
+                    { 'Metric': '  Air Quality Index', 'Value': Math.round(stats.avgAQI) },
+                    { 'Metric': '', 'Value': '' },
+                    { 'Metric': 'Applied Filters', 'Value': filterInfo }
+                ];
+
+                const wsSummary = XLSX.utils.json_to_sheet(summaryData);
+                
+                // Style summary sheet
+                const summaryHeaders = ['A1', 'B1'];
+                summaryHeaders.forEach(cell => {
+                    if (!wsSummary[cell]) wsSummary[cell] = {};
+                    wsSummary[cell].s = {
+                        font: { bold: true, color: { rgb: 'FFFFFF' } },
+                        fill: { fgColor: { rgb: '2563EB' } },
+                        alignment: { horizontal: 'center' }
+                    };
+                });
+
+                wsSummary['!cols'] = [{ wch: 30 }, { wch: 25 }];
+                XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+
+                // Write file
+                XLSX.writeFile(wb, generateFilename('geovibes-wellness-report', 'xlsx'));
+                showToast(`Excel exported successfully: ${allEmployees.length} records`, 'success');
+                toggleExportMenu();
+            } catch (error) {
+                console.error('Excel export error:', error);
+                showToast('Failed to generate Excel export. Please try again.', 'critical');
+            } finally {
+                hideLoadingOverlay();
+            }
+        }
+
+        async function exportToPDF() {
+            // Validate data exists
+            if (!allEmployees || allEmployees.length === 0) {
+                showToast('No data available to export. Please ensure employee data is loaded.', 'warning');
+                return;
+            }
+
+            // Check if jsPDF is available
+            if (typeof window.jspdf === 'undefined') {
+                showToast('PDF export library not loaded. Please refresh the page.', 'critical');
+                return;
+            }
+
+            showLoadingOverlay('Generating PDF document...');
+            
+            await new Promise(resolve => setTimeout(resolve, 100));
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'mm',
+                    format: 'a4',
+                    compress: true
+                });
+
+                const timestamp = new Date();
+                const stats = calculateExportStats(allEmployees);
+                const filterInfo = getFilterInfo();
+                const pageWidth = doc.internal.pageSize.width;
+                const pageHeight = doc.internal.pageSize.height;
+                const margin = 15;
+
+                // Color scheme
+                const colors = {
+                    primary: [255, 136, 0],
+                    primaryDark: [230, 120, 0],
+                    secondary: [37, 99, 235],
+                    textDark: [30, 41, 59],
+                    textLight: [100, 116, 139],
+                    white: [255, 255, 255],
+                    lightGray: [241, 245, 249],
+                    borderGray: [226, 232, 240],
+                    success: [46, 204, 113],
+                    warning: [241, 196, 15],
+                    danger: [231, 76, 60]
+                };
+
+                let currentY = margin;
+
+                // ========== HEADER SECTION ==========
+                // Company logo placeholder (rectangle with border)
+                doc.setDrawColor(...colors.primary);
+                doc.setLineWidth(0.5);
+                doc.roundedRect(margin, currentY, 25, 25, 3, 3);
+                doc.setFontSize(8);
+                doc.setTextColor(...colors.textLight);
+                doc.text('LOGO', margin + 12.5, currentY + 14, { align: 'center' });
+
+                // Title and subtitle
+                doc.setFontSize(22);
+                doc.setTextColor(...colors.primary);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Geo-Vibes Employee Wellness Report', margin + 32, currentY + 10);
+
+                doc.setFontSize(10);
+                doc.setTextColor(...colors.textLight);
+                doc.setFont('helvetica', 'normal');
+                doc.text('Comprehensive ERKS Analysis & Environmental Monitoring', margin + 32, currentY + 17);
+
+                // Generation info on the right
+                doc.setFontSize(9);
+                doc.setTextColor(...colors.textDark);
+                doc.text(`Generated: ${formatExportDate(timestamp)}`, pageWidth - margin, currentY + 6, { align: 'right' });
+                doc.text(`Total Records: ${allEmployees.length}`, pageWidth - margin, currentY + 11, { align: 'right' });
+                doc.text(`Filters: ${filterInfo}`, pageWidth - margin, currentY + 16, { align: 'right' });
+
+                currentY += 32;
+
+                // ========== SUMMARY STATISTICS SECTION ==========
+                doc.setDrawColor(...colors.borderGray);
+                doc.setFillColor(...colors.lightGray);
+                doc.roundedRect(margin, currentY, pageWidth - 2 * margin, 35, 3, 3, 'FD');
+
+                doc.setFontSize(12);
+                doc.setTextColor(...colors.textDark);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Summary Statistics', margin + 5, currentY + 8);
+
+                // Stats grid
+                const statsY = currentY + 18;
+                const colWidth = (pageWidth - 2 * margin - 10) / 5;
+
+                const statItems = [
+                    { label: 'Total Employees', value: stats.total, color: colors.textDark },
+                    { label: 'Optimal (A)', value: stats.optimal, color: colors.success },
+                    { label: 'Stable (B)', value: stats.stable, color: colors.secondary },
+                    { label: 'Warning (C)', value: stats.warning, color: colors.warning },
+                    { label: 'Critical (D)', value: stats.critical, color: colors.danger }
+                ];
+
+                statItems.forEach((item, index) => {
+                    const x = margin + 5 + index * colWidth;
+                    doc.setFontSize(16);
+                    doc.setTextColor(...item.color);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(String(item.value), x, statsY);
+                    
+                    doc.setFontSize(8);
+                    doc.setTextColor(...colors.textLight);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(item.label, x, statsY + 5);
+                });
+
+                currentY += 42;
+
+                // ========== AVERAGE SCORES SECTION ==========
+                doc.setDrawColor(...colors.borderGray);
+                doc.setFillColor(...colors.lightGray);
+                doc.roundedRect(margin, currentY, pageWidth - 2 * margin, 25, 3, 3, 'FD');
+
+                doc.setFontSize(10);
+                doc.setTextColor(...colors.textDark);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Average Scores', margin + 5, currentY + 7);
+
+                const avgY = currentY + 16;
+                const avgColWidth = (pageWidth - 2 * margin - 10) / 6;
+                const avgItems = [
+                    { label: 'OVR', value: stats.avgOVR.toFixed(2) },
+                    { label: 'Energy (E)', value: stats.avgE.toFixed(2) },
+                    { label: 'Resilience (R)', value: stats.avgR.toFixed(2) },
+                    { label: 'Kepuasan (K)', value: stats.avgK.toFixed(2) },
+                    { label: 'Sensor (S)', value: stats.avgS.toFixed(2) },
+                    { label: 'At Risk', value: stats.atRisk }
+                ];
+
+                avgItems.forEach((item, index) => {
+                    const x = margin + 5 + index * avgColWidth;
+                    doc.setFontSize(11);
+                    doc.setTextColor(...colors.primary);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(String(item.value), x, avgY);
+                    
+                    doc.setFontSize(7);
+                    doc.setTextColor(...colors.textLight);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(item.label, x, avgY + 4);
+                });
+
+                currentY += 32;
+
+                // ========== DATA TABLE ==========
+                doc.setFontSize(11);
+                doc.setTextColor(...colors.textDark);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Employee Wellness Details', margin, currentY);
+                currentY += 6;
+
+                // Prepare table data
+                const tableData = allEmployees.map(emp => [
+                    emp.id || '',
+                    emp.name || 'Unknown',
+                    emp.role || 'N/A',
+                    emp.site || 'N/A',
+                    emp.pattern?.type || '-',
+                    (emp.pillars?.E || 0).toFixed(1),
+                    (emp.pillars?.R || 0).toFixed(1),
+                    (emp.pillars?.K || 0).toFixed(1),
+                    (emp.ovr || 0).toFixed(1),
+                    emp.has_risk ? 'Yes' : 'No'
+                ]);
+
+                // Define column widths (total should fit page width)
+                const tableHeaders = ['ID', 'Name', 'Role', 'Site', 'Pat', 'E', 'R', 'K', 'OVR', 'Risk'];
+                const columnStyles = {
+                    0: { cellWidth: 15, halign: 'center' },
+                    1: { cellWidth: 40 },
+                    2: { cellWidth: 30 },
+                    3: { cellWidth: 45 },
+                    4: { cellWidth: 12, halign: 'center' },
+                    5: { cellWidth: 12, halign: 'center' },
+                    6: { cellWidth: 12, halign: 'center' },
+                    7: { cellWidth: 12, halign: 'center' },
+                    8: { cellWidth: 15, halign: 'center' },
+                    9: { cellWidth: 15, halign: 'center' }
+                };
+
+                // Pattern type color mapping
+                const getPatternColor = (patternType) => {
+                    switch (patternType) {
+                        case 'A': return colors.success;
+                        case 'B': return colors.secondary;
+                        case 'C': return colors.warning;
+                        case 'D': return colors.danger;
+                        default: return colors.textLight;
+                    }
+                };
+
+                // Create table with didDrawCell for alternating colors
+                doc.autoTable({
+                    head: [tableHeaders],
+                    body: tableData,
+                    startY: currentY,
+                    margin: { left: margin, right: margin },
+                    theme: 'grid',
+                    headStyles: {
+                        fillColor: colors.primary,
+                        textColor: colors.white,
+                        fontSize: 9,
+                        fontStyle: 'bold',
+                        halign: 'center',
+                        valign: 'middle',
+                        cellPadding: 3
+                    },
+                    bodyStyles: {
+                        fontSize: 8,
+                        cellPadding: 3,
+                        valign: 'middle'
+                    },
+                    alternateRowStyles: {
+                        fillColor: [250, 250, 250]
+                    },
+                    columnStyles: columnStyles,
+                    didDrawCell: function(data) {
+                        // Color code pattern type column
+                        if (data.column.index === 4 && data.row.section === 'body') {
+                            const patternType = data.cell.raw;
+                            const color = getPatternColor(patternType);
+                            doc.setFillColor(...color);
+                            doc.setTextColor(255, 255, 255);
+                            doc.rect(data.cell.x, data.cell.y, data.cell.width, data.cell.height, 'F');
+                            doc.text(patternType, data.cell.x + data.cell.width / 2, data.cell.y + data.cell.height / 2 + 1, { align: 'center' });
+                        }
+                        // Color code risk column
+                        if (data.column.index === 9 && data.row.section === 'body') {
+                            const hasRisk = data.cell.raw === 'Yes';
+                            if (hasRisk) {
+                                doc.setFillColor(...colors.danger);
+                                doc.setTextColor(255, 255, 255);
+                                doc.rect(data.cell.x, data.cell.y, data.cell.width, data.cell.height, 'F');
+                                doc.text('Yes', data.cell.x + data.cell.width / 2, data.cell.y + data.cell.height / 2 + 1, { align: 'center' });
+                            }
+                        }
+                    },
+                    styles: {
+                        lineColor: colors.borderGray,
+                        lineWidth: 0.2
+                    },
+                    pageBreak: 'auto',
+                    showHead: 'everyPage'
+                });
+
+                // ========== FOOTER ON ALL PAGES ==========
+                const pageCount = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= pageCount; i++) {
+                    doc.setPage(i);
+                    
+                    // Footer line
+                    doc.setDrawColor(...colors.borderGray);
+                    doc.setLineWidth(0.3);
+                    doc.line(margin, pageHeight - 12, pageWidth - margin, pageHeight - 12);
+                    
+                    // Footer text
+                    doc.setFontSize(8);
+                    doc.setTextColor(...colors.textLight);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(`Geo-Vibes Profile © ${timestamp.getFullYear()} | Confidential Report`, margin, pageHeight - 7);
+                    doc.text(`Page ${i} of ${pageCount} | Generated: ${formatExportDate(timestamp)}`, pageWidth - margin, pageHeight - 7, { align: 'right' });
+                }
+
+                doc.save(generateFilename('geovibes-wellness-report', 'pdf'));
+                showToast(`PDF exported successfully: ${allEmployees.length} records, ${pageCount} page(s)`, 'success');
+                toggleExportMenu();
+            } catch (error) {
+                console.error('PDF export error:', error);
+                showToast('Failed to generate PDF export. Please try again.', 'critical');
+            } finally {
+                hideLoadingOverlay();
+            }
+        }
+
+        function downloadFile(content, filename, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // ========================================
+        // PWA - SERVICE WORKER & PUSH NOTIFICATIONS
+        // ========================================
+        
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    const registration = await navigator.serviceWorker.register('/static/sw.js');
+                    console.log('[PWA] Service Worker registered:', registration);
+                    
+                    // Request push notification permission
+                    requestPushPermission(registration);
+                    
+                } catch (error) {
+                    console.log('[PWA] Service Worker registration failed:', error);
+                }
+            });
+        }
+
+        // Request push notification permission
+        async function requestPushPermission(registration) {
+            if (!('Notification' in window)) {
+                console.log('[PWA] Notifications not supported');
+                return;
+            }
+
+            const permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                console.log('[PWA] Notification permission granted');
+                subscribeToPushNotifications(registration);
+            } else {
+                console.log('[PWA] Notification permission denied');
+            }
+        }
+
+        // Subscribe to push notifications
+        async function subscribeToPushNotifications(registration) {
+            try {
+                const subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array('BEl62iTMgUfQqH8r2PXTjP4z-G5W8M2F1R1z8P3qQ6k') // Demo key
+                });
+                console.log('[PWA] Push subscription:', subscription);
+            } catch (error) {
+                console.log('[PWA] Push subscription failed:', error);
+            }
+        }
+
+        // Helper function for VAPID key
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const base64 = (base64String + padding)
+                .replace(/\-/g, '+')
+                .replace(/_/g, '/');
+            const rawData = window.atob(base64);
+            const outputArray = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+
+        // Send push notification (for critical alerts)
+        function sendPushNotification(title, body) {
+            if (Notification.permission === 'granted') {
+                navigator.serviceWorker.ready.then(registration => {
+                    registration.showNotification(title, {
+                        body: body,
+                        icon: '/static/icons/icon-192x192.png',
+                        badge: '/static/icons/icon-72x72.png',
+                        tag: 'wellness-alert',
+                        requireInteraction: true,
+                        actions: [
+                            { action: 'open', title: 'View Dashboard' },
+                            { action: 'dismiss', title: 'Dismiss' }
+                        ]
+                    });
+                });
+            }
+        }
+
+        // Override addSignal to include push notifications for critical alerts
+        const originalAddSignal = addSignal;
+        addSignal = function(signal) {
+            originalAddSignal(signal);
+            
+            // Send push notification for critical alerts
+            if (signal.severity === 'critical' || signal.type === 'CRITICAL') {
+                sendPushNotification(
+                    'Geo-Vibes Critical Alert',
+                    `${signal.employee}: ${signal.message}`
+                );
+            }
+        };
+
+        // Mobile-specific UI enhancements
+        function initMobileUI() {
+            // Add pull-to-refresh for mobile
+            let touchStartY = 0;
+            let touchEndY = 0;
+            
+            document.addEventListener('touchstart', e => {
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
+            
+            document.addEventListener('touchend', e => {
+                touchEndY = e.changedTouches[0].screenY;
+                handleSwipe();
+            }, { passive: true });
+            
+            function handleSwipe() {
+                const swipeThreshold = 100;
+                const diff = touchEndY - touchStartY;
+                
+                // Pull down to refresh (when at top of page)
+                if (diff > swipeThreshold && window.scrollY === 0) {
+                    showToast('Refreshing data...', 'info');
+                    loadDashboardData();
+                }
+            }
+            
+            // Add mobile-optimized bottom navigation
+            if (window.innerWidth < 768) {
+                addMobileNav();
+            }
+        }
+
+        function addMobileNav() {
+            const mobileNav = document.createElement('div');
+            mobileNav.className = 'fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700 flex justify-around items-center h-16 z-50 md:hidden';
+            mobileNav.innerHTML = `
+                <button onclick="switchTab('overview')" class="flex flex-col items-center gap-1 p-2 text-slate-600 dark:text-slate-400 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="text-xs">Overview</span>
+                </button>
+                <button onclick="switchTab('sensor')" class="flex flex-col items-center gap-1 p-2 text-slate-600 dark:text-slate-400 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined">sensors</span>
+                    <span class="text-xs">Sensors</span>
+                </button>
+                <button onclick="switchTab('erk')" class="flex flex-col items-center gap-1 p-2 text-slate-600 dark:text-slate-400 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined">analytics</span>
+                    <span class="text-xs">ERK</span>
+                </button>
+            `;
+            document.body.appendChild(mobileNav);
+            
+            // Add padding to body for mobile nav
+            document.body.style.paddingBottom = '64px';
+        }
+
+        // ========================================
+        // ENHANCED INITIALIZATION
+        // ========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize pattern filters
+            initPatternFilters();
+            
+            // Initialize sensor chart
+            initSensorChart();
+            
+            // Initialize mobile UI
+            initMobileUI();
+
+            // Check for hash in URL and switch to appropriate tab
+            const hash = window.location.hash.replace('#', '');
+            if (hash && ['overview', 'sensor', 'erk'].includes(hash)) {
+                switchTab(hash);
+            } else {
+                // Default: initialize map for overview
+                setTimeout(() => {
+                    initMap();
+                    loadDashboardData();
+                }, 100);
+            }
+
+            // Refresh data every 30 seconds
+            setInterval(loadDashboardData, 30000);
+        });
+
+        // Handle online/offline events
+        window.addEventListener('online', () => {
+            showToast('Back online', 'success');
+        });
+
+        window.addEventListener('offline', () => {
+            showToast('Offline mode - cached data available', 'warning');
+        });
+
+        // Cleanup
+        window.addEventListener('beforeunload', function() {
+            socket.emit('stop_stream');
+        });
+    

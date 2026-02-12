@@ -8,10 +8,21 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_supervisor.css') }}">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#ff8800">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <script src="{{ url_for('static', filename='js/tailwind_config.js') }}"></script>
 </head>
 <body class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-100 font-display antialiased min-h-screen flex overflow-hidden">
@@ -28,9 +39,16 @@
         {% endif %}
     {% endwith %}
 
+    <!-- Mobile Menu Backdrop -->
+    <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/50 z-[99] hidden md:hidden" onclick="closeMobileMenu()"></div>
+
     <!-- Sidebar -->
-    <aside class="w-72 bg-primary dark:bg-slate-900 border-r border-white/20 dark:border-slate-800 flex flex-col shadow-xl z-20 transition-all duration-300">
+    <aside id="mobile-sidebar" class="w-72 bg-primary dark:bg-slate-900 border-r border-white/20 dark:border-slate-800 flex flex-col shadow-xl z-[100] transition-transform duration-300 fixed md:relative h-screen md:h-auto -translate-x-full md:translate-x-0">
         <div class="h-20 flex items-center gap-3 px-6 border-b border-white/20 dark:border-slate-800">
+            <!-- Close button for mobile -->
+            <button onclick="closeMobileMenu()" class="md:hidden absolute right-4 top-6 w-8 h-8 flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
             <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-white font-bold text-2xl backdrop-blur-sm border border-white/20">
                 G
             </div>
@@ -71,11 +89,39 @@
     <main class="flex-1 flex flex-col h-screen overflow-hidden relative bg-background-light dark:bg-background-dark">
         <!-- Header -->
         <header class="h-20 bg-surface-light dark:bg-surface-dark border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-8 shadow-sm z-10 sticky top-0">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight" id="page-title">Overview</h1>
-                <p class="text-sm text-slate-500 mt-0.5" id="page-subtitle">Monitoring employee wellness &amp; environment</p>
+            <div class="flex items-center gap-4">
+                <!-- Hamburger Menu Button (Mobile Only) -->
+                <button onclick="openMobileMenu()" class="md:hidden flex items-center justify-center w-10 h-10 rounded-lg bg-primary text-white hover:bg-primary/90 transition-colors shadow-md">
+                    <span class="material-symbols-outlined text-2xl">menu</span>
+                </button>
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight" id="page-title">Overview</h1>
+                    <p class="text-sm text-slate-500 mt-0.5" id="page-subtitle">Monitoring employee wellness &amp; environment</p>
+                </div>
             </div>
-            <div class="flex items-center gap-6">
+            <div class="flex items-center gap-3 sm:gap-6">
+                <!-- Export Dropdown -->
+                <div class="relative" id="export-dropdown">
+                    <button onclick="toggleExportMenu()" class="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">download</span>
+                        <span class="hidden sm:inline text-sm font-medium text-slate-700 dark:text-slate-200">Export</span>
+                    </button>
+                    <div id="export-menu" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 z-50">
+                        <button onclick="exportToCSV()" class="w-full flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 first:rounded-t-lg">
+                            <span class="material-symbols-outlined text-green-500">table</span>
+                            Export CSV
+                        </button>
+                        <button onclick="exportToExcel()" class="w-full flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
+                            <span class="material-symbols-outlined text-blue-500">grid_on</span>
+                            Export Excel
+                        </button>
+                        <button onclick="exportToPDF()" class="w-full flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 last:rounded-b-lg">
+                            <span class="material-symbols-outlined text-red-500">picture_as_pdf</span>
+                            Export PDF Report
+                        </button>
+                    </div>
+                </div>
+                
                 <div class="hidden md:flex items-center gap-0 bg-white dark:bg-slate-900 rounded-lg p-1 border border-slate-200 dark:border-slate-700 shadow-sm">
                     <div class="relative group">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-lg group-hover:text-primary transition-colors">calendar_today</span>
@@ -129,18 +175,22 @@
                     <div class="col-span-12 xl:col-span-9 space-y-8">
                         <!-- Map Section -->
                         <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-soft border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col h-[500px]">
-                            <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-surface-dark">
+                            <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-surface-dark flex-wrap gap-3">
                                 <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-3">
                                     <div class="p-1.5 bg-primary/10 rounded-md text-primary">
                                         <span class="material-symbols-outlined text-xl">public</span>
                                     </div>
                                     Live Geo-Spatial Wellness Map
                                 </h2>
-                                <div class="flex gap-4 text-xs font-medium bg-slate-50 dark:bg-slate-800 px-4 py-2 rounded-lg border border-slate-100 dark:border-slate-700">
-                                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-optimal border-2 border-white shadow"></span>Optimal</span>
-                                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-stable border-2 border-white shadow"></span>Stable</span>
-                                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-warning border-2 border-white shadow"></span>Warning</span>
-                                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-critical border-2 border-white shadow"></span>Critical</span>
+                                <div class="flex items-center gap-3 flex-wrap">
+
+                                    <!-- Legend -->
+                                    <div class="flex gap-3 text-xs font-medium bg-slate-50 dark:bg-slate-800 px-4 py-2 rounded-lg border border-slate-100 dark:border-slate-700">
+                                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-optimal border-2 border-white shadow"></span>Optimal</span>
+                                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-stable border-2 border-white shadow"></span>Stable</span>
+                                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-warning border-2 border-white shadow"></span>Warning</span>
+                                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-critical border-2 border-white shadow"></span>Critical</span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="flex-1 relative bg-slate-100 dark:bg-slate-900 group overflow-hidden">
@@ -539,5 +589,39 @@
     </main>
 
     <script src="{{ url_for('static', filename='js/dashboard_supervisor.js') }}"></script>
+    <script>
+        // Mobile menu toggle functions
+        function openMobileMenu() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            const backdrop = document.getElementById('mobile-menu-backdrop');
+            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.add('translate-x-0');
+            backdrop.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileMenu() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            const backdrop = document.getElementById('mobile-menu-backdrop');
+            sidebar.classList.add('-translate-x-full');
+            sidebar.classList.remove('translate-x-0');
+            backdrop.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Close menu on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeMobileMenu();
+            }
+        });
+
+        // Close menu when window is resized above mobile breakpoint
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 768) {
+                closeMobileMenu();
+            }
+        });
+    </script>
 </body>
 </html>
