@@ -8,65 +8,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
-    <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#0ea5e9","primary-dark": "#0284c7",
-                        "action-green": "#13ec5b","action-green-dark": "#0fb946",
-                        "background-light": "#f6f8f9",
-                        "background-dark": "#0f172a",
-                        "surface-light": "#ffffff",
-                        "surface-dark": "#1e293b",
-                    },
-                    fontFamily: {
-                        "display": ["Inter", "sans-serif"]
-                    },
-                },
-            },
-        }
-    </script>
-    <style>
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background-color: #cbd5e1;
-            border-radius: 20px;
-        }
-        .dark ::-webkit-scrollbar-thumb {
-            background-color: #334155;
-        }
-        .sparkline {
-            stroke-dasharray: 100;
-            stroke-dashoffset: 100;
-            animation: dash 2s linear forwards;
-        }
-        @keyframes dash {
-            to { stroke-dashoffset: 0; }
-        }
-        .pulse-dot {
-            box-shadow: 0 0 0 0 rgba(19, 236, 91, 0.7);
-            animation: pulse-green 2s infinite;
-        }
-        @keyframes pulse-green {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(19, 236, 91, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(19, 236, 91, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(19, 236, 91, 0); }
-        }
-        .live-indicator {
-            animation: pulse-live 2s infinite;
-        }
-        @keyframes pulse-live {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-    </style>
+    <script src="{{ url_for('static', filename='js/sensor_monitoring_theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sensor_monitoring.css') }}">
 </head>
 <body class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-100 font-display antialiased min-h-screen flex flex-col">
     <!-- Flash Messages -->
@@ -354,81 +297,6 @@
         </div>
     </footer>
 
-    <script>
-        // Initialize Socket.IO connection
-        const socket = io('/sensor');
-        
-        // Data history for charts
-        const maxDataPoints = 20;
-        const tempHistory = [];
-        const noiseHistory = [];
-        const aqiHistory = [];
-        
-        // Socket event handlers
-        socket.on('connect', function() {
-            console.log('Connected to sensor stream');
-            socket.emit('start_stream');
-        });
-        
-        socket.on('sensor_data', function(data) {
-            updateSensorValues(data);
-            addToHistory(data);
-            updateChart();
-        });
-        
-        socket.on('stream_status', function(data) {
-            console.log('Stream status:', data);
-        });
-        
-        // Update displayed values
-        function updateSensorValues(data) {
-            // Temperature
-            document.getElementById('temp-value').textContent = data.temperature;
-            
-            // Noise
-            document.getElementById('noise-value').textContent = data.noise;
-            const noiseStatus = data.noise > 85 ? 'High' : data.noise > 65 ? 'Moderate' : 'Low';
-            document.getElementById('noise-status').textContent = noiseStatus;
-            
-            // AQI
-            document.getElementById('aqi-value').textContent = data.aqi;
-            let aqiStatus = 'Good';
-            let aqiColor = '#13ec5b';
-            if (data.aqi > 150) { aqiStatus = 'Unhealthy'; aqiColor = '#ef4444'; }
-            else if (data.aqi > 100) { aqiStatus = 'Moderate'; aqiColor = '#f59e0b'; }
-            else if (data.aqi > 50) { aqiStatus = 'Fair'; aqiColor = '#3b82f6'; }
-            
-            document.getElementById('aqi-status').textContent = aqiStatus;
-            document.getElementById('aqi-circle').setAttribute('stroke', aqiColor);
-            
-            // Update chart tooltip
-            document.getElementById('chart-timestamp').textContent = data.timestamp;
-            document.getElementById('chart-temp-val').textContent = data.temperature;
-            document.getElementById('chart-noise-val').textContent = data.noise;
-            document.getElementById('chart-aqi-val').textContent = data.aqi;
-        }
-        
-        function addToHistory(data) {
-            tempHistory.push(data.temperature);
-            noiseHistory.push(data.noise);
-            aqiHistory.push(data.aqi);
-            
-            if (tempHistory.length > maxDataPoints) {
-                tempHistory.shift();
-                noiseHistory.shift();
-                aqiHistory.shift();
-            }
-        }
-        
-        function updateChart() {
-            // Simple chart update - in production would use a charting library
-            // This is MVP visualization
-        }
-        
-        // Cleanup on page unload
-        window.addEventListener('beforeunload', function() {
-            socket.emit('stop_stream');
-        });
-    </script>
+    <script src="{{ url_for('static', filename='js/sensor_monitoring.js') }}"></script>
 </body>
 </html>

@@ -1,0 +1,195 @@
+/* Dashboard specific styles extracted from inline styles */
+
+.text-center {
+    text-align: center;
+}
+
+.mb-5 {
+    margin-bottom: 5px;
+}
+
+.mb-10 {
+    margin-bottom: 10px;
+}
+
+.mb-15 {
+    margin-bottom: 15px;
+}
+
+.mb-30 {
+    margin-bottom: 30px;
+}
+
+.mt-5 {
+    margin-top: 5px;
+}
+
+.mt-10 {
+    margin-top: 10px;
+}
+
+.mt-15 {
+    margin-top: 15px;
+}
+
+.mt-20 {
+    margin-top: 20px;
+}
+
+.text-gray {
+    color: #7F8C8D;
+}
+
+.text-gray-555 {
+    color: #555;
+}
+
+.text-gray-999 {
+    color: #999;
+}
+
+.bg-gray-light {
+    background: #F4F6F7;
+}
+
+.bg-green-light {
+    background: #E8F6F3;
+}
+
+.bg-yellow-light {
+    background: #FFF9E6;
+}
+
+.border-left-green {
+    border-left: 4px solid #1ABC9C;
+}
+
+.border-left-red {
+    border-left: 4px solid #E74C3C;
+}
+
+.border-yellow {
+    border: 1px solid #F1C40F;
+}
+
+.bg-white {
+    background: white;
+}
+
+.p-15 {
+    padding: 15px;
+}
+
+.rounded-8 {
+    border-radius: 8px;
+}
+
+.border-ddd {
+    border: 1px solid #ddd;
+}
+
+.flex-between-center {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.flex-gap-10 {
+    display: flex;
+    gap: 10px;
+}
+
+.text-small {
+    font-size: 0.85rem;
+}
+
+.text-smaller {
+    font-size: 0.75rem;
+}
+
+.text-medium {
+    font-size: 0.9rem;
+}
+
+.btn-green {
+    background: #1ABC9C;
+}
+
+.btn-blue {
+    background: #3498DB;
+    color: white;
+}
+
+.btn-gray {
+    background: #95A5A6;
+    color: white;
+}
+
+.btn-orange {
+    background: #F39C12;
+}
+
+/* Specific colors for sensor labels */
+.color-red {
+    color: #E74C3C;
+}
+
+.color-orange {
+    color: #E67E22;
+}
+
+.color-gray {
+    color: #95A5A6;
+}
+
+.float-right {
+    float: right;
+}
+
+.font-bold {
+    font-weight: bold;
+}
+
+.opacity-80 {
+    opacity: 0.8;
+}
+
+/* Button overrides for specific buttons */
+.btn-detect {
+    background: #1ABC9C;
+}
+
+.btn-refresh {
+    flex: 1;
+    padding: 8px;
+    background: #3498DB;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-manual {
+    flex: 1;
+    padding: 8px;
+    background: #95A5A6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.accuracy-badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+}
+
+.btn-submit-large {
+    font-size: 1.1rem;
+    padding: 15px;
+}
+
+.mb-50 {
+    margin-bottom: 50px;
+}

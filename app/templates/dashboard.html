@@ -6,6 +6,7 @@
     <title>Geo-Vibes Dashboard</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -71,12 +72,12 @@
     <div id="form-view" class="view-section" role="tabpanel" aria-labelledby="tab-form" tabindex="0" hidden>
         <div class="spa-container">
             <div class="card form-container">
-                <h2 style="text-align: center; margin-bottom: 10px;">📋 Kuesioner Kondisi Kerja & Mental</h2>
-                <p style="text-align: center; color: #7F8C8D; margin-bottom: 30px;">Isilah sesuai kondisi yang Anda rasakan saat ini di lokasi kerja.</p>
+                <h2 class="text-center mb-10">📋 Kuesioner Kondisi Kerja & Mental</h2>
+                <p class="text-center text-gray mb-30">Isilah sesuai kondisi yang Anda rasakan saat ini di lokasi kerja.</p>
                 
                 <form id="kuesionerForm">
                     
-                    <div class="question-card" style="background: #F4F6F7;">
+                    <div class="question-card bg-gray-light">
                         <h3>Identitas Responden</h3>
                         <div class="form-group">
                             <label>Nama Lengkap</label>
@@ -98,42 +99,41 @@
                     </div>
 
                     <!-- GPS LOCATION SECTION -->
-                    <div class="question-card" style="background: #E8F6F3; border-left: 4px solid #1ABC9C;">
+                    <div class="question-card bg-green-light border-left-green">
                         <h3>📍 Lokasi Kerja Saat Ini</h3>
-                        <p style="font-size: 0.85rem; color: #7F8C8D; margin-bottom: 15px;">
+                        <p class="text-small text-gray mb-15">
                             Lokasi akan otomatis terdeteksi menggunakan GPS device Anda.
                         </p>
 
                         <!-- GPS Status -->
-                        <div id="gps-status" style="margin-bottom: 15px;">
-                            <button type="button" id="btn-detect-location" class="btn-primary" 
-                                    style="background: #1ABC9C;">
+                        <div id="gps-status" class="mb-15">
+                            <button type="button" id="btn-detect-location" class="btn-primary btn-detect">
                                 📡 Deteksi Lokasi Otomatis
                             </button>
                         </div>
 
                         <!-- Location Display -->
-                        <div id="location-display" style="display: none; margin-top: 15px;">
-                            <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div id="location-display" class="mt-15" style="display: none;">
+                            <div class="bg-white p-15 rounded-8 border-ddd">
+                                <div class="flex-between-center mb-10">
                                     <strong>Lokasi Terdeteksi:</strong>
-                                    <span id="accuracy-badge" style="padding: 4px 10px; border-radius: 12px; font-size: 0.75rem;"></span>
+                                    <span id="accuracy-badge" class="accuracy-badge"></span>
                                 </div>
                                 
-                                <div style="font-size: 0.9rem; color: #555; margin-bottom: 10px;">
+                                <div class="text-medium text-gray-555 mb-10">
                                     <div>📍 <span id="display-address">Loading address...</span></div>
-                                    <div style="font-size: 0.75rem; color: #999; margin-top: 5px;">
+                                    <div class="text-smaller text-gray-999 mt-5">
                                         Koordinat: <span id="display-coords"></span>
                                     </div>
                                 </div>
 
-                                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <div class="flex-gap-10 mt-15">
                                     <button type="button" onclick="refreshLocation()" 
-                                            style="flex: 1; padding: 8px; background: #3498DB; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                            class="btn-refresh">
                                         🔄 Refresh Lokasi
                                     </button>
                                     <button type="button" onclick="toggleManualInput()" 
-                                            style="flex: 1; padding: 8px; background: #95A5A6; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                            class="btn-manual">
                                         ✏️ Input Manual
                                     </button>
                                 </div>
@@ -148,9 +148,9 @@
                         </div>
 
                         <!-- Manual Input (Hidden by default) -->
-                        <div id="manual-location-input" style="display: none; margin-top: 15px;">
-                            <div style="background: #FFF9E6; padding: 15px; border-radius: 8px; border: 1px solid #F1C40F;">
-                                <h4 style="margin-bottom: 10px;">Input Lokasi Manual</h4>
+                        <div id="manual-location-input" class="mt-15" style="display: none;">
+                            <div class="bg-yellow-light p-15 rounded-8 border-yellow">
+                                <h4 class="mb-10">Input Lokasi Manual</h4>
                                 
                                 <div class="form-group">
                                     <label>Latitude</label>
@@ -171,7 +171,7 @@
                                 </div>
 
                                 <button type="button" onclick="useManualLocation()" 
-                                        class="btn-primary" style="background: #F39C12; margin-top: 10px;">
+                                        class="btn-primary btn-orange mt-10">
                                     Gunakan Lokasi Ini
                                 </button>
                             </div>
@@ -183,115 +183,115 @@
                     <h4 class="dim-title">1. Kepentingan Kerja (Subjective Importance)</h4>
                     <div class="question-card">
                         <label class="q-label">1. Bagi saya, menjaga operasional di lokasi ini adalah prioritas utama dalam hidup saya.</label>
-                        <input type="range" name="d1_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d1_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
                     <div class="question-card">
                         <label class="q-label">2. Saya merasa peran saya di lokasi kerja ini memberikan kontribusi besar bagi masyarakat.</label>
-                        <input type="range" name="d1_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d1_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
 
                     <h4 class="dim-title">2. Ambisi Kerja (Work-related Ambition)</h4>
                     <div class="question-card">
                         <label class="q-label">3. Saya bertekad untuk menjadi tenaga ahli paling kompeten di wilayah operasional ini.</label>
-                        <input type="range" name="d2_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d2_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
                     <div class="question-card">
                         <label class="q-label">4. Saya memiliki target karir yang jelas selama saya ditugaskan di unit ini.</label>
-                        <input type="range" name="d2_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d2_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
 
                     <h4 class="dim-title">3. Kesediaan Bekerja Keras (Willingness to Work until Exhausted)</h4>
                     <div class="question-card">
                         <label class="q-label">5. Saya seringkali mengabaikan rasa lelah demi memastikan target produksi di lapangan tercapai.</label>
-                        <input type="range" name="d3_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d3_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
                     <div class="question-card">
                         <label class="q-label">6. Saya bersedia mencurahkan seluruh tenaga saya untuk mengatasi kendala teknis di lokasi ini.</label>
-                        <input type="range" name="d3_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d3_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
 
                     <h4 class="dim-title">4. Perfeksionisme (Striving for Perfection)</h4>
                     <div class="question-card">
                         <label class="q-label">7. Saya sangat teliti memastikan setiap parameter teknis di lapangan sesuai dengan standar prosedur.</label>
-                        <input type="range" name="d4_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d4_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
                     <div class="question-card">
                         <label class="q-label">8. Bagi saya, tidak boleh ada kesalahan sekecil apa pun dalam pelaporan data di unit kerja ini.</label>
-                        <input type="range" name="d4_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d4_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
 
                     <h4 class="dim-title">5. Kemampuan Menjaga Jarak (Distancing Ability)</h4>
                     <div class="question-card">
                         <label class="q-label">9. Begitu saya keluar dari area kerja, saya bisa langsung melupakan urusan pekerjaan.</label>
-                        <input type="range" name="d5_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d5_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
                     <div class="question-card">
                         <label class="q-label">10. Saya tidak pernah membawa beban pikiran mengenai kendala di lapangan ke tempat tinggal.</label>
-                        <input type="range" name="d5_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d5_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
 
                     <h4 class="dim-title">6. Kecenderungan Menyerah (Tendency to Resignation)</h4>
-                    <div class="question-card" style="border-left: 4px solid #E74C3C;">
+                    <div class="question-card border-left-red">
                         <label class="q-label">11. Jika terjadi kegagalan teknis di site, saya cenderung merasa tidak berdaya untuk memperbaikinya.</label>
-                        <input type="range" name="d6_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d6_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
-                    <div class="question-card" style="border-left: 4px solid #E74C3C;">
+                    <div class="question-card border-left-red">
                         <label class="q-label">12. Saat situasi di lapangan memburuk, saya sering merasa ingin menyerah dan meninggalkan tanggung jawab.</label>
-                        <input type="range" name="d6_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d6_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
 
                     <h4 class="dim-title">7. Pemecahan Masalah Proaktif (Proactive Problem-solving)</h4>
                     <div class="question-card">
                         <label class="q-label">13. Saya selalu mencari cara baru yang lebih efisien untuk menyelesaikan hambatan di lokasi kerja ini.</label>
-                        <input type="range" name="d7_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d7_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
                     <div class="question-card">
                         <label class="q-label">14. Jika ada kerusakan alat atau kendala medan, saya segera bertindak mencari solusi tanpa menunggu instruksi.</label>
-                        <input type="range" name="d7_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d7_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
 
                     <h4 class="dim-title">8. Ketenangan Batin (Inner Calm and Balance)</h4>
                     <div class="question-card">
                         <label class="q-label">15. Saya tetap mampu berpikir jernih meskipun situasi di lapangan sedang dalam kondisi darurat.</label>
-                        <input type="range" name="d8_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d8_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
                     <div class="question-card">
                         <label class="q-label">16. Ketegangan pekerjaan di lokasi ini tidak sampai merusak keseimbangan emosi saya sehari-hari.</label>
-                        <input type="range" name="d8_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d8_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
 
                     <h4 class="dim-title">9. Pengalaman Sukses (Experience of Success)</h4>
                     <div class="question-card">
                         <label class="q-label">17. Saya merasa sangat berprestasi ketika berhasil mencapai target produksi di unit ini.</label>
-                        <input type="range" name="d9_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d9_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
                     <div class="question-card">
                         <label class="q-label">18. Bekerja di sektor industri ini memberikan kebanggaan besar atas keberhasilan saya.</label>
-                        <input type="range" name="d9_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d9_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
 
                     <h4 class="dim-title">10. Kepuasan Hidup (Satisfaction with Life)</h4>
                     <div class="question-card">
                         <label class="q-label">19. Secara keseluruhan, saya merasa kualitas hidup saya sangat baik selama bertugas di lingkungan ini.</label>
-                        <input type="range" name="d10_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d10_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
                     <div class="question-card">
                         <label class="q-label">20. Fasilitas dan kondisi di sekitar lokasi kerja saat ini membuat hidup saya terasa bahagia.</label>
-                        <input type="range" name="d10_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d10_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
 
                     <h4 class="dim-title">11. Dukungan Sosial (Social Support)</h4>
                     <div class="question-card">
                         <label class="q-label">21. Saya merasa rekan kerja di lingkungan kerja ini selalu siap membantu jika saya mengalami kesulitan teknis.</label>
-                        <input type="range" name="d11_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d11_1" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
                     <div class="question-card">
                         <label class="q-label">22. Hubungan sosial saya dengan komunitas di lingkungan kerja ini membuat saya merasa aman dan didukung.</label>
-                        <input type="range" name="d11_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span style="font-weight:bold">3</span>
+                        <input type="range" name="d11_2" min="1" max="5" value="3" oninput="this.nextElementSibling.innerText = this.value"> <span class="font-bold">3</span>
                     </div>
 
-                    <div style="margin-top: 30px; margin-bottom: 50px;">
-                        <button type="submit" class="btn-primary" style="font-size: 1.1rem; padding: 15px;">
+                    <div class="mb-50" style="margin-top: 30px;">
+                        <button type="submit" class="btn-primary btn-submit-large">
                             <span id="form-submit-text">Kirim Laporan Kondisi</span>
                             <span id="form-loading" style="display: none;">⏳ Menyimpan...</span>
                         </button>
@@ -307,8 +307,8 @@
     <div id="sensor-view" class="view-section" role="tabpanel" aria-labelledby="tab-sensor" tabindex="0" hidden>
         <div class="spa-container">
             <div class="card sensor-container">
-                <h2 style="text-align: center; margin-bottom: 5px;">🎛️ Environment Simulator</h2>
-                <p style="text-align: center; opacity: 0.8; margin-bottom: 30px; color: #7F8C8D;">Adjust slider to trigger Risk Alerts.</p>
+                <h2 class="text-center mb-5">🎛️ Environment Simulator</h2>
+                <p class="text-center opacity-80 mb-30 text-gray">Adjust slider to trigger Risk Alerts.</p>
                 
                 <form id="sensorForm">
                     <div class="form-group">
@@ -318,28 +318,28 @@
                         </select>
                     </div>
 
-                    <div class="form-group" style="margin-top: 20px;">
-                        <label style="color: #E74C3C;">🔊 Noise (dB) [Alert > 85]</label>
+                    <div class="form-group mt-20">
+                        <label class="color-red">🔊 Noise (dB) [Alert > 85]</label>
                         <input type="range" name="noise" id="noiseSlider" min="40" max="120" value="60" 
                                oninput="document.getElementById('noiseValue').innerText = this.value">
-                        <span id="noiseValue" style="float: right; font-weight: bold;">60</span>
+                        <span id="noiseValue" class="float-right font-bold">60</span>
                     </div>
 
                     <div class="form-group">
-                        <label style="color: #E67E22;">🌡️ Temperature (°C) [Alert > 38]</label>
+                        <label class="color-orange">🌡️ Temperature (°C) [Alert > 38]</label>
                         <input type="range" name="temp" id="tempSlider" min="20" max="50" value="28" 
                                oninput="document.getElementById('tempValue').innerText = this.value">
-                        <span id="tempValue" style="float: right; font-weight: bold;">28</span>
+                        <span id="tempValue" class="float-right font-bold">28</span>
                     </div>
 
                     <div class="form-group">
-                        <label style="color: #95A5A6;">🌫️ Pollution (AQI) [Alert > 100]</label>
+                        <label class="color-gray">🌫️ Pollution (AQI) [Alert > 100]</label>
                         <input type="range" name="pollution" id="pollutionSlider" min="0" max="300" value="40" 
                                oninput="document.getElementById('pollutionValue').innerText = this.value">
-                        <span id="pollutionValue" style="float: right; font-weight: bold;">40</span>
+                        <span id="pollutionValue" class="float-right font-bold">40</span>
                     </div>
 
-                    <button type="submit" class="btn-primary" style="margin-top: 20px;">
+                    <button type="submit" class="btn-primary mt-20">
                         <span id="sensor-submit-text">UPDATE SENSORS</span>
                         <span id="sensor-loading" style="display: none;">⏳ Updating...</span>
                     </button>
@@ -351,10 +351,6 @@
     <!-- Toast Notification - Accessible with ARIA live region -->
     <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-    <script>
-        // Global config
-        const userRole = "{{ role }}";
-    </script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="{{ url_for('static', filename='js/geolocation.js') }}"></script>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
