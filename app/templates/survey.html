@@ -23,39 +23,90 @@
             to { opacity: 1; transform: translateY(0); }
         }
         
-        /* Likert radio styling - Modern simplified design */
-        .likert-radio {
-            appearance: none;
-            width: 2.5rem;
-            height: 2.5rem;
-            border: 2px solid #e2e8f0;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            background-color: white;
+        /* Likert Radio Styling - rbSurvey Component Style */
+        .radio-input input {
+            display: none;
+        }
+
+        .radio-input {
+            --container_width: 280px;
             position: relative;
+            display: flex;
+            align-items: center;
+            border-radius: 12px;
+            background-color: #ffffff;
+            color: #475569;
+            width: var(--container_width);
+            overflow: hidden;
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         }
-        .likert-radio:hover {
-            border-color: #ff8800;
-            transform: scale(1.05);
+
+        .dark .radio-input {
+            background-color: #ffffff;
+            border-color: #cbd5e1;
+            color: #475569;
         }
-        .likert-radio:checked {
-            background-color: #ff8800;
-            border-color: #ff8800;
-            box-shadow: 0 4px 12px rgba(255, 136, 0, 0.4);
-        }
-        .likert-radio::before {
-            content: attr(value);
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 0.875rem;
+
+        .radio-input label {
+            width: 100%;
+            padding: 12px 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
             font-weight: 600;
-            color: #64748b;
+            letter-spacing: -0.5px;
+            font-size: 15px;
+            transition: all 0.2s ease;
         }
-        .likert-radio:checked::before {
-            color: white;
+
+        .radio-input label:hover {
+            color: #ff8800;
+        }
+
+        .selection {
+            display: none;
+            position: absolute;
+            height: 100%;
+            width: calc(var(--container_width) / 5);
+            z-index: 0;
+            left: 0;
+            top: 0;
+            transition: transform 0.25s cubic-bezier(0.4, 0.0, 0.2, 1);
+            border-radius: 10px;
+        }
+
+        .radio-input label:has(input:checked) {
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .radio-input label:has(input:checked) ~ .selection {
+            background: linear-gradient(135deg, #ff8800 0%, #ffb700 100%);
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(255, 136, 0, 0.4);
+        }
+
+        .radio-input label:nth-child(1):has(input:checked) ~ .selection {
+            transform: translateX(calc(var(--container_width) * 0 / 5));
+        }
+
+        .radio-input label:nth-child(2):has(input:checked) ~ .selection {
+            transform: translateX(calc(var(--container_width) * 1 / 5));
+        }
+
+        .radio-input label:nth-child(3):has(input:checked) ~ .selection {
+            transform: translateX(calc(var(--container_width) * 2 / 5));
+        }
+
+        .radio-input label:nth-child(4):has(input:checked) ~ .selection {
+            transform: translateX(calc(var(--container_width) * 3 / 5));
+        }
+
+        .radio-input label:nth-child(5):has(input:checked) ~ .selection {
+            transform: translateX(calc(var(--container_width) * 4 / 5));
         }
         
         /* Review item styling */
@@ -315,19 +366,19 @@
                         {% set q_num = q_base + loop.index0 %}
                         <div class="space-y-4">
                             <p class="text-slate-800 dark:text-slate-200 font-medium text-lg">{{ loop.index }}. {{ question }}</p>
-                            <div class="flex justify-between items-center px-2 py-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl">
-                                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Sangat Tidak Setuju</span>
-                                <div class="flex gap-3">
+                            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 px-4 py-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl">
+                                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">Sangat Tidak Setuju</span>
+                                <div class="radio-input">
                                     {% for val in range(1, 6) %}
-                                    <label class="flex flex-col items-center gap-2 cursor-pointer group">
-                                        <input type="radio" name="q{{ q_num }}" value="{{ val }}" required
-                                            class="likert-radio"
-                                            onchange="updateReview({{ q_num }}, {{ val }}, '{{ question[:50] }}...')">
-                                        <span class="text-xs font-medium text-slate-400 dark:text-slate-500 group-hover:text-primary transition-colors">{{ val }}</span>
+                                    <label>
+                                        <input type="radio" id="q{{ q_num }}-{{ val }}" name="q{{ q_num }}" value="{{ val }}" required
+                                            onchange="updateReview({{ q_num }}, {{ val }}, '{{ question[:50] }}...')" />
+                                        <span>{{ val }}</span>
                                     </label>
                                     {% endfor %}
+                                    <span class="selection"></span>
                                 </div>
-                                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Sangat Setuju</span>
+                                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">Sangat Setuju</span>
                             </div>
                         </div>
                         {% endfor %}
