@@ -1,5 +1,5 @@
 import pytest
-from logic import determine_pattern, check_hard_floor, assess_environmental_risk, calculate_overall_wellbeing
+from app.core.logic import determine_pattern, check_hard_floor, assess_environmental_risk, calculate_overall_wellbeing
 
 def test_determine_pattern():
     # A: E>2.5, R>3.0, K>2.5
@@ -53,7 +53,7 @@ def test_calculate_overall_wellbeing():
     assert calculate_overall_wellbeing(2.5, 2.5, 2.5)['label'] == 'FAIR'
     # Poor < 2.5
     assert calculate_overall_wellbeing(2.4, 2.4, 2.4)['label'] == 'POOR'
-from logic import determine_pattern
+from app.core.logic import determine_pattern
 
 def test_determine_pattern_a():
     # A: E > 2.5, R > 3.0, K > 2.5

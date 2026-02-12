@@ -1,3 +1,37 @@
+
+## 2026-02-12 - Multiple List Iterations in Dashboard API
+
+**Learning:** The `api_dashboard_data()` endpoint was performing 3 separate O(n) passes over the filtered employee list to calculate statistics (critical_count, warning_count, risk_count). With generator expressions in `sum()`, each pass iterates through the entire list.
+
+**Performance Impact:**
+- Before: 3 passes × n employees = 3n operations
+- After: 1 pass × n employees = n operations
+- **66% reduction in iterations**
+- At 1,000 employees: 3,000 → 1,000 element visits
+- At 10,000 employees: 30,000 → 10,000 element visits
+
+**The Fix:**
+```python
+# Before: 3 separate iterations
+critical_count = sum(1 for emp in employees if emp['pattern']['type'] == 'D')
+warning_count = sum(1 for emp in employees if emp['pattern']['type'] == 'C')
+risk_count = sum(1 for emp in employees if emp['has_risk'])
+
+# After: Single pass
+for emp in employees:
+    pattern_type = emp['pattern']['type']
+    if pattern_type == 'D':
+        critical_count += 1
+    elif pattern_type == 'C':
+        warning_count += 1
+    if emp['has_risk']:
+        risk_count += 1
+```
+
+**Action:** When calculating multiple statistics from the same list, always combine into a single pass. Generator expressions with `sum()` are elegant but can hide O(n) costs that compound quickly.
+
+**Trade-off:** Slightly more verbose code, but measurable performance gain that scales linearly with data size.
+
 # Bolt's Performance Journal 
 
 ## Critical Learnings for GeoVibes

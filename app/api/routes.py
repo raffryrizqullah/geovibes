@@ -47,11 +47,19 @@ def api_dashboard_data():
         if search_query:
             employees = [emp for emp in employees if search_query in emp.get('name', '').lower()]
         
-        # Summary statistics (based on filtered results)
+        # Summary statistics (based on filtered results) - Optimized: single pass O(n)
+        # Performance: combines 3 separate iterations into 1, reducing operations by ~66%
         total_employees = len(employees)
-        critical_count = sum(1 for emp in employees if emp['pattern']['type'] == 'D')
-        warning_count = sum(1 for emp in employees if emp['pattern']['type'] == 'C')
-        risk_count = sum(1 for emp in employees if emp['has_risk'])
+        critical_count = warning_count = risk_count = 0
+        
+        for emp in employees:
+            pattern_type = emp['pattern']['type']
+            if pattern_type == 'D':
+                critical_count += 1
+            elif pattern_type == 'C':
+                warning_count += 1
+            if emp['has_risk']:
+                risk_count += 1
         
         return jsonify({
             'success': True,
