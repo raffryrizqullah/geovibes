@@ -1,4 +1,60 @@
         // ========================================
+        // FILTER STATE MANAGEMENT
+        // ========================================
+        let allEmployees = []; // Store all employees for client-side filtering
+        let currentPatternFilter = 'all';
+
+        // Initialize pattern filters
+        function initPatternFilters() {
+            const filterButtons = document.querySelectorAll('.pattern-filter');
+            
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Update active state
+                    filterButtons.forEach(b => {
+                        b.classList.remove('active', 'bg-slate-800', 'text-white', 'dark:bg-white', 'dark:text-slate-900');
+                        b.classList.add('bg-opacity-100');
+                    });
+                    
+                    // Add active class to clicked button
+                    btn.classList.add('active', 'bg-slate-800', 'text-white', 'dark:bg-white', 'dark:text-slate-900');
+                    btn.classList.remove('bg-green-100', 'bg-blue-100', 'bg-yellow-100', 'bg-red-100');
+                    
+                    // Update filter and reload
+                    currentPatternFilter = btn.dataset.pattern;
+                    applyFilters();
+                });
+            });
+        }
+
+        // Apply filters to employee data
+        function applyFilters() {
+            if (!allEmployees || allEmployees.length === 0) return;
+            
+            let filtered = allEmployees;
+            
+            // Apply pattern filter
+            if (currentPatternFilter !== 'all') {
+                filtered = filtered.filter(emp => emp.pattern?.type === currentPatternFilter);
+            }
+            
+            // Update summary and render
+            updateERKSummary({ employees: filtered, risk_summary: calculateRiskSummary(filtered) });
+            renderEmployeeList(filtered);
+            updateERKMapMarkers(filtered);
+        }
+
+        // Calculate risk summary for filtered data
+        function calculateRiskSummary(employees) {
+            return {
+                total: employees.length,
+                critical: employees.filter(e => e.pattern?.type === 'D').length,
+                warning: employees.filter(e => e.pattern?.type === 'C').length,
+                at_risk: employees.filter(e => e.has_risk).length
+            };
+        }
+
+        // ========================================
         // TAB SWITCHING
         // ========================================
         function switchTab(tabName) {
@@ -1090,8 +1146,11 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    updateERKSummary(data);
-                    renderEmployeeList(data.employees);
+                    // Store all employees for filtering
+                    allEmployees = data.employees || [];
+                    
+                    // Apply current filters
+                    applyFilters();
                 }
             } catch (error) {
                 console.error('Failed to load employee data:', error);
@@ -1253,6 +1312,9 @@
         // INITIALIZATION
         // ========================================
         document.addEventListener('DOMContentLoaded', function() {
+            // Initialize pattern filters
+            initPatternFilters();
+            
             // Initialize sensor chart
             initSensorChart();
 
