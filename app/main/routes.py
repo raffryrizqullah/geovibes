@@ -20,6 +20,53 @@ def survey():
     """Employee survey form page"""
     return render_template('survey.html', user=session)
 
+@main_bp.route('/survey/submit', methods=['POST'])
+@login_required
+def submit_survey():
+    """Handle survey form submission with multi-step format (q1-q22)"""
+    try:
+        # Collect scores from q1 to q22
+        final_scores = {}
+        for dim in range(1, 12):  # 11 dimensions
+            q1_val = request.form.get(f'q{(dim-1)*2 + 1}')
+            q2_val = request.form.get(f'q{(dim-1)*2 + 2}')
+            
+            v1 = int(q1_val) if q1_val else 3
+            v2 = int(q2_val) if q2_val else 3
+            
+            final_scores[f'd{dim}'] = (v1 + v2) / 2
+        
+        # Get location data
+        lat = float(request.form.get('work_latitude', -6.2088))
+        lng = float(request.form.get('work_longitude', 106.8456))
+        
+        # Create employee data
+        new_employee = {
+            "name": request.form.get('full_name'),
+            "position": request.form.get('position'),
+            "role": request.form.get('position'),  # backward compatibility
+            "site": request.form.get('site_name'),
+            "coords": [lat, lng],
+            "scores": final_scores,
+            "env": {"noise": 50, "temp": 30, "pollution": 20}
+        }
+        
+        success, message, emp_id = dm.add_employee(new_employee)
+        
+        if success:
+            flash('Survey berhasil dikirim!', 'success')
+            return redirect(url_for('main.survey_complete', 
+                                  name=new_employee['name'],
+                                  role=new_employee['position'],
+                                  site=new_employee['site']))
+        else:
+            flash(f'Error: {message}', 'danger')
+            return redirect(url_for('main.survey'))
+            
+    except Exception as e:
+        flash(f'Terjadi kesalahan: {str(e)}', 'danger')
+        return redirect(url_for('main.survey'))
+
 @main_bp.route('/survey/complete')
 @login_required
 def survey_complete():
