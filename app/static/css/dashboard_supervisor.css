@@ -268,10 +268,10 @@ details[open] summary ~ * {
     }
     
     /* Adjust header for mobile */
-    header.h-20 {
+    header.h-14 {
         height: auto;
-        min-height: 4rem;
-        padding: 0.75rem 1rem;
+        min-height: 3.5rem;
+        padding: 0.5rem 1rem;
     }
     
     /* Stack header elements */
