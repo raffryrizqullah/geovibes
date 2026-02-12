@@ -793,5 +793,51 @@
             "label": "Aman"
         },
         "id": 21
+    },
+    {
+        "name": "Azis Ihsan",
+        "role": "Security",
+        "site": "Faculty of Law",
+        "coords": [
+            -7.689049008483809,
+            110.41294321925585
+        ],
+        "work_location": {
+            "latitude": -7.689049008483809,
+            "longitude": 110.41294321925585,
+            "address": "Faculty of Law",
+            "accuracy": 0.0,
+            "captured_at": "2026-02-12T10:11:32.142343",
+            "source": "dropdown"
+        },
+        "saved_locations": [],
+        "scores": {
+            "d1": 5.0,
+            "d2": 5.0,
+            "d3": 5.0,
+            "d4": 5.0,
+            "d5": 5.0,
+            "d6": 1.0,
+            "d7": 5.0,
+            "d8": 5.0,
+            "d9": 5.0,
+            "d10": 5.0,
+            "d11": 5.0
+        },
+        "env": {
+            "noise": 46.6,
+            "temp": 25.0,
+            "pollution": 44
+        },
+        "submitted_at": "2026-02-12T10:11:32.142456",
+        "sensor_at_submission": {
+            "timestamp": "10:11:32",
+            "noise": 46.6,
+            "temp": 25.0,
+            "aqi": 44,
+            "grade": "B",
+            "label": "Aman"
+        },
+        "id": 22
     }
 ]
