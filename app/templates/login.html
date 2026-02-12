@@ -8,50 +8,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-    <script>
-        // Orange-Yellow Palette: 60-30-10 Rule
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        // Primary Brand Colors (30%)
-                        "primary": "#ff8800",          // Dark Orange
-                        "primary-dark": "#ff7b00",     // Harvest Orange
-                        "primary-light": "#ffb700",    // Amber Flame
-                        
-                        // Accent Colors (10%)
-                        "accent": "#ffea00",           // Sunbeam Yellow
-                        "accent-warm": "#ffc300",      // School Bus Yellow
-                        
-                        // Neutral Base (60%)
-                        "background-light": "#f6f8f6",
-                        "background-dark": "#0F172A",
-                        "surface-light": "#ffffff",
-                        "surface-dark": "#1E293B",
-                    },
-                    fontFamily: {
-                        "display": ["Inter", "sans-serif"]
-                    },
-                },
-            },
-        }
-    </script>
-    <style>
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background-color: #cbd5e1;
-            border-radius: 20px;
-        }
-        .dark ::-webkit-scrollbar-thumb {
-            background-color: #334155;
-        }
-    </style>
+    <script src="{{ url_for('static', filename='js/tailwind_config.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
 </head>
 <body class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-100 font-display antialiased min-h-screen flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8">
     <div class="w-full max-w-md space-y-8">
@@ -137,18 +95,6 @@
             © 2024 Geo-Vibes Profile. All rights reserved.
         </p>
     </div>
-    <script>
-        function togglePasswordVisibility() {
-            const passwordInput = document.getElementById('password');
-            const icon = document.getElementById('visibility-icon');
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                icon.textContent = 'visibility_off';
-            } else {
-                passwordInput.type = 'password';
-                icon.textContent = 'visibility';
-            }
-        }
-    </script>
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
 </body>
 </html>
