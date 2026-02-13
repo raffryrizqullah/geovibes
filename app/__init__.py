@@ -6,7 +6,7 @@ def create_app():
     app.config['SECRET_KEY'] = 'geovibes-secret-2026'
 
     # Initialize extensions
-    socketio.init_app(app, cors_allowed_origins=["http://localhost:5000", "http://127.0.0.1:5000"])
+    socketio.init_app(app, cors_allowed_origins="*")
 
     # Register blueprints
     from .auth import auth_bp
