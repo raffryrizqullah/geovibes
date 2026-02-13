@@ -13,14 +13,17 @@
         /* Step transitions */
         .step-content {
             display: none;
-            animation: fadeIn 0.3s ease-in-out;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
         }
         .step-content.active {
             display: block;
+            animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
         }
         
         /* Likert Radio Styling - rbSurvey Component Style */
@@ -40,6 +43,13 @@
             overflow: hidden;
             border: 2px solid #cbd5e1;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Slight scale on hover */
+        .radio-input:hover {
+            transform: scale(1.02);
+            border-color: #ff8800;
         }
 
         .dark .radio-input {
@@ -64,6 +74,7 @@
 
         .radio-input label:hover {
             color: #ff8800;
+            background-color: rgba(255, 136, 0, 0.05);
         }
 
         .selection {
@@ -74,19 +85,20 @@
             z-index: 0;
             left: 0;
             top: 0;
-            transition: transform 0.25s cubic-bezier(0.4, 0.0, 0.2, 1);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); /* Bouncy transition */
             border-radius: 10px;
         }
 
         .radio-input label:has(input:checked) {
             color: #ffffff;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            transform: scale(1.1); /* Pop effect */
         }
 
         .radio-input label:has(input:checked) ~ .selection {
             background: linear-gradient(135deg, #ff8800 0%, #ffb700 100%);
             display: inline-block;
-            box-shadow: 0 2px 8px rgba(255, 136, 0, 0.4);
+            box-shadow: 0 4px 12px rgba(255, 136, 0, 0.4);
         }
 
         .radio-input label:nth-child(1):has(input:checked) ~ .selection {
@@ -590,7 +602,34 @@
 
         function updateReview(qNum, value, question) {
             answers[qNum] = { value, question };
+            checkStepCompletion();
         }
+
+        function checkStepCompletion() {
+            if (currentStep >= 2 && currentStep <= 12) {
+                const qBase = (currentStep - 2) * 2 + 1;
+                const q1 = document.querySelector(`input[name="q${qBase}"]:checked`);
+                const q2 = document.querySelector(`input[name="q${qBase + 1}"]:checked`);
+
+                if (q1 && q2) {
+                    const nextBtn = document.getElementById('next-btn');
+                    nextBtn.classList.add('ring-4', 'ring-primary/30', 'animate-pulse');
+                    // Optional: Scroll to button smoothly?
+                    // nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+        }
+
+        // Prevent Enter key from submitting form (except on textarea or last step)
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                if (event.target.tagName !== 'TEXTAREA' && currentStep < totalSteps) {
+                    event.preventDefault();
+                    // Optionally trigger next step if valid
+                    // nextStep();
+                }
+            }
+        });
 
         function updateReviewPage() {
             // Update identity
