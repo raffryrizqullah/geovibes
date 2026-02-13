@@ -1,4 +1,4 @@
-# 🌍 Geo-Vibes Engine
+# 🌍 Geo-Environmental Intelligence
 
 > **Employee Well-being Monitoring Dashboard** with Geo-Spatial Visualization & Risk Detection
 
@@ -17,7 +17,7 @@
 
 ## 📋 Tentang Project
 
-**Geo-Vibes Engine** adalah dashboard monitoring kesejahteraan karyawan yang menggabungkan analisis psikologis dengan visualisasi geospasial. Sistem ini menggunakan **GVP (Geo-Vibes Pattern) Algorithm** untuk mendeteksi risiko burnout dan kondisi mental karyawan secara real-time.
+**Geo-Environmental Intelligence** adalah dashboard monitoring kesejahteraan karyawan yang menggabungkan analisis psikologis dengan visualisasi geospasial. Sistem ini menggunakan **GVP (Geo-Vibes Pattern) Algorithm** untuk mendeteksi risiko burnout dan kondisi mental karyawan secara real-time.
 
 ### ✨ Fitur Utama
 
@@ -139,7 +139,7 @@ geovibes/
 
 ## 🎯 GVP Algorithm
 
-**Geo-Vibes Pattern** menggunakan 11 dimensi untuk menganalisis kondisi karyawan:
+**Geo-Environmental Pattern** menggunakan 11 dimensi untuk menganalisis kondisi karyawan:
 
 ### 🔋 Pilar E (Energi)
 
@@ -208,7 +208,7 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ### 🌟 Built with ❤️ using Flask & Leaflet.js
 
-**Geo-Vibes Engine** © 2026
+**Geo-Environmental Intelligence** © 2026
 
 ![Status](https://img.shields.io/badge/Status-Active-success?style=flat-square)
 ![Maintenance](https://img.shields.io/badge/Maintained-Yes-green?style=flat-square)

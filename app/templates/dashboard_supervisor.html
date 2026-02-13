@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Supervisor Dashboard - Geo-Vibes</title>
+    <title>Supervisor Dashboard - Geo-Environmental Intelligence</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_supervisor.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tooltips.css') }}">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -48,42 +50,44 @@
     <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/50 z-[99] hidden md:hidden" onclick="closeMobileMenu()"></div>
 
     <!-- Sidebar -->
-    <aside id="mobile-sidebar" class="w-64 bg-primary dark:bg-slate-900 border-r border-white/20 dark:border-slate-800 flex flex-col shadow-xl z-[100] transition-transform duration-300 fixed md:relative h-screen md:h-auto -translate-x-full md:translate-x-0">
-        <div class="h-16 flex items-center gap-3 px-4 border-b border-white/20 dark:border-slate-800 shrink-0">
+    <aside id="mobile-sidebar" class="w-64 bg-primary dark:bg-slate-900 border-r border-black/10 dark:border-slate-800 flex flex-col shadow-xl z-[100] transition-transform duration-300 fixed md:relative h-screen md:h-auto -translate-x-full md:translate-x-0">
+        <div class="h-16 flex items-center gap-3 px-4 border-b border-black/10 dark:border-slate-800 shrink-0">
             <!-- Close button for mobile -->
-            <button onclick="closeMobileMenu()" class="md:hidden absolute right-4 top-4 w-8 h-8 flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors">
+            <button onclick="closeMobileMenu()" class="md:hidden absolute right-4 top-4 w-8 h-8 flex items-center justify-center rounded-lg bg-black/10 hover:bg-black/20 text-slate-900 dark:text-white transition-colors">
                 <span class="material-symbols-outlined text-sm">close</span>
             </button>
-            <div class="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center text-white font-bold text-lg backdrop-blur-sm border border-white/20">
-                G
+            <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center text-slate-900 dark:text-white font-bold text-lg backdrop-blur-sm border border-white/30">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+                </svg>
             </div>
-            <div class="flex flex-col justify-center text-white leading-tight">
-                <span class="text-base font-bold tracking-tight">Geo-Vibes</span>
-                <span class="text-[10px] text-white/70 font-medium tracking-wide uppercase">Supervisor</span>
+            <div class="flex flex-col justify-center text-slate-900 dark:text-white leading-tight">
+                <span class="text-base font-bold tracking-tight">Geo-Environmental Intelligence</span>
+                <span class="text-[10px] text-slate-800/70 dark:text-white/70 font-medium tracking-wide uppercase">Supervisor</span>
             </div>
         </div>
         <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto flex flex-col text-sm">
             <!-- Main Menu -->
             <div class="space-y-1">
-                <button onclick="switchTab('overview')" id="nav-overview" class="nav-item active w-full flex items-center gap-3 px-3 py-2 rounded-md border border-transparent text-white/80 hover:bg-white/10 hover:text-white transition-all group text-left">
+                <button onclick="switchTab('overview')" id="nav-overview" class="nav-item active w-full flex items-center gap-3 px-3 py-2 rounded-md border border-transparent text-slate-800 dark:text-white/80 hover:bg-black/5 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-all group text-left">
                     <span class="material-symbols-outlined text-xl">dashboard</span>
                     Dashboard
                 </button>
-                <button onclick="switchTab('sensor')" id="nav-sensor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md border border-transparent text-white/80 hover:bg-white/10 hover:text-white transition-all group text-left">
-                    <span class="material-symbols-outlined text-xl group-hover:text-accent transition-colors">sensors</span>
+                <button onclick="switchTab('sensor')" id="nav-sensor" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md border border-transparent text-slate-800 dark:text-white/80 hover:bg-black/5 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-all group text-left">
+                    <span class="material-symbols-outlined text-xl group-hover:text-slate-900 dark:group-hover:text-accent transition-colors">sensors</span>
                     Live Sensor
                 </button>
-                <button onclick="switchTab('erk')" id="nav-erk" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md border border-transparent text-white/80 hover:bg-white/10 hover:text-white transition-all group text-left">
-                    <span class="material-symbols-outlined text-xl group-hover:text-accent transition-colors">analytics</span>
+                <button onclick="switchTab('erk')" id="nav-erk" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md border border-transparent text-slate-800 dark:text-white/80 hover:bg-black/5 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-all group text-left">
+                    <span class="material-symbols-outlined text-xl group-hover:text-slate-900 dark:group-hover:text-accent transition-colors">analytics</span>
                     ERKS Detail
                 </button>
             </div>
             
             <!-- Settings Section at Bottom -->
-            <div class="mt-auto pt-4 border-t border-white/20 dark:border-slate-800">
-                <span class="px-3 text-[10px] font-bold text-white/60 uppercase tracking-widest mb-1 block">Settings</span>
-                <button onclick="alert('Configuration feature coming soon')" class="w-full flex items-center gap-3 px-3 py-2 rounded-md text-white/80 hover:bg-white/10 hover:text-white transition-all group text-left">
-                    <span class="material-symbols-outlined text-xl group-hover:text-accent transition-colors">settings</span>
+            <div class="mt-auto pt-4 border-t border-black/10 dark:border-slate-800">
+                <span class="px-3 text-[10px] font-bold text-slate-800/60 dark:text-white/60 uppercase tracking-widest mb-1 block">Settings</span>
+                <button onclick="alert('Configuration feature coming soon')" class="w-full flex items-center gap-3 px-3 py-2 rounded-md text-slate-800 dark:text-white/80 hover:bg-black/5 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-all group text-left">
+                    <span class="material-symbols-outlined text-xl group-hover:text-slate-900 dark:group-hover:text-accent transition-colors">settings</span>
                     Configuration
                 </button>
             </div>
@@ -150,10 +154,10 @@
                     <!-- Pattern Filter Pills -->
                     <div class="flex items-center gap-1 px-2">
                         <button class="pattern-filter active px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-white dark:bg-white dark:text-slate-900 transition-all" data-pattern="all">All</button>
-                        <button class="pattern-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/40 dark:text-green-400 transition-all" data-pattern="A">A</button>
-                        <button class="pattern-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900/40 dark:text-blue-400 transition-all" data-pattern="B">B</button>
-                        <button class="pattern-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700 hover:bg-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-400 transition-all" data-pattern="C">C</button>
-                        <button class="pattern-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/40 dark:text-red-400 transition-all" data-pattern="D">D</button>
+                        <button class="pattern-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-green-100 text-green-900 hover:bg-green-200 dark:bg-green-900/40 dark:text-green-300 transition-all" data-pattern="A">A</button>
+                        <button class="pattern-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-900 hover:bg-blue-200 dark:bg-blue-900/40 dark:text-blue-300 transition-all" data-pattern="B">B</button>
+                        <button class="pattern-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-900 hover:bg-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-300 transition-all" data-pattern="C">C</button>
+                        <button class="pattern-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-red-100 text-red-900 hover:bg-red-200 dark:bg-red-900/40 dark:text-red-300 transition-all" data-pattern="D">D</button>
                     </div>
                 </div>
                 <div class="h-8 w-px bg-slate-200 dark:bg-slate-700"></div>
@@ -162,7 +166,7 @@
                         <p class="text-sm font-bold text-slate-900 dark:text-white">{{ user.name }}</p>
                         <p class="text-xs text-slate-500 font-medium">{{ user.position }}</p>
                     </div>
-                    <div class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold shadow-md ring-2 ring-slate-100 dark:ring-slate-800">{{ user.name[:2]|upper }}</div>
+                    <div class="w-10 h-10 rounded-full bg-primary text-slate-900 flex items-center justify-center font-bold shadow-md ring-2 ring-slate-100 dark:ring-slate-800">{{ user.name[:2]|upper }}</div>
                     <a href="{{ url_for('auth.logout') }}" class="ml-2 p-2 rounded-lg text-slate-500 hover:text-red-500 hover:bg-red-50 dark:text-slate-400 dark:hover:text-red-400 dark:hover:bg-red-900/20 transition-all" title="Logout">
                         <span class="material-symbols-outlined text-xl">logout</span>
                     </a>
@@ -307,9 +311,24 @@
                                 </div>
                             </div>
                             <div class="p-3 overflow-y-auto flex-1 space-y-2 custom-scrollbar relative" id="signals-container">
-                                <div class="text-center py-6 text-slate-500 text-xs" id="signals-loading">
-                                    <span class="material-symbols-outlined animate-spin text-xl mb-1">refresh</span>
-                                    <p>Loading signals...</p>
+                                <!-- Skeleton Signals -->
+                                <div id="signals-loading" class="space-y-2">
+                                    <div class="skeleton-card p-3 border rounded-lg">
+                                        <div class="flex justify-between items-center mb-1">
+                                            <div class="skeleton h-2 w-16 rounded"></div>
+                                            <div class="skeleton h-2 w-10 rounded"></div>
+                                        </div>
+                                        <div class="skeleton h-3 w-3/4 rounded mb-1"></div>
+                                        <div class="skeleton h-2 w-1/2 rounded"></div>
+                                    </div>
+                                    <div class="skeleton-card p-3 border rounded-lg">
+                                        <div class="flex justify-between items-center mb-1">
+                                            <div class="skeleton h-2 w-16 rounded"></div>
+                                            <div class="skeleton h-2 w-10 rounded"></div>
+                                        </div>
+                                        <div class="skeleton h-3 w-3/4 rounded mb-1"></div>
+                                        <div class="skeleton h-2 w-1/2 rounded"></div>
+                                    </div>
                                 </div>
                             </div>
                             <!-- Toast Notification Container -->
@@ -567,9 +586,36 @@
 
                     <!-- Employee List - 3 Columns Grid -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 items-start" id="erk-list">
-                        <div class="col-span-full text-center py-12 text-slate-500">
-                            <span class="material-symbols-outlined text-4xl mb-2">hourglass_empty</span>
-                            <p>Loading employee data...</p>
+                        <!-- Skeleton List -->
+                        <div class="erk-skeleton col-span-1 bg-surface-light dark:bg-surface-dark rounded-lg border border-slate-200 dark:border-slate-800 p-3 shadow-soft">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="skeleton skeleton-circle w-8 h-8"></div>
+                                <div class="flex-1 space-y-1">
+                                    <div class="skeleton h-2 w-24 rounded"></div>
+                                    <div class="skeleton h-2 w-16 rounded"></div>
+                                </div>
+                            </div>
+                            <div class="skeleton h-16 w-full rounded"></div>
+                        </div>
+                        <div class="erk-skeleton col-span-1 bg-surface-light dark:bg-surface-dark rounded-lg border border-slate-200 dark:border-slate-800 p-3 shadow-soft">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="skeleton skeleton-circle w-8 h-8"></div>
+                                <div class="flex-1 space-y-1">
+                                    <div class="skeleton h-2 w-24 rounded"></div>
+                                    <div class="skeleton h-2 w-16 rounded"></div>
+                                </div>
+                            </div>
+                            <div class="skeleton h-16 w-full rounded"></div>
+                        </div>
+                        <div class="erk-skeleton col-span-1 bg-surface-light dark:bg-surface-dark rounded-lg border border-slate-200 dark:border-slate-800 p-3 shadow-soft hidden lg:block">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="skeleton skeleton-circle w-8 h-8"></div>
+                                <div class="flex-1 space-y-1">
+                                    <div class="skeleton h-2 w-24 rounded"></div>
+                                    <div class="skeleton h-2 w-16 rounded"></div>
+                                </div>
+                            </div>
+                            <div class="skeleton h-16 w-full rounded"></div>
                         </div>
                     </div>
                 </div>

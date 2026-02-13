@@ -1067,7 +1067,11 @@
                             borderColor: isDark ? '#334155' : '#e2e8f0',
                             borderWidth: 1,
                             padding: 12,
+                            cornerRadius: 8,
+                            titleFont: { family: 'Inter', size: 13, weight: '600' },
+                            bodyFont: { family: 'Inter', size: 12 },
                             displayColors: true,
+                            boxPadding: 4,
                             callbacks: {
                                 label: function(context) {
                                     let label = context.dataset.label || '';
@@ -1206,8 +1210,13 @@
         // ERK TAB - Employee Data
         // ========================================
         async function loadEmployeeData() {
+            // Keep skeletons visible until data loads, or restore them if container is empty
             const container = document.getElementById('erk-list');
-            container.innerHTML = '<div class="col-span-full text-center py-8"><span class="material-symbols-outlined animate-spin text-4xl text-primary">refresh</span><p class="mt-2 text-slate-500">Loading...</p></div>';
+            if (!container.querySelector('.skeleton')) {
+                // Restore skeletons if needed (e.g. on manual refresh)
+                // This part is handled by the initial HTML, but if we need to re-show them:
+                // container.innerHTML = ... (skeleton HTML)
+            }
 
             try {
                 const response = await fetch('/api/dashboard-data');
@@ -1673,7 +1682,7 @@
 
                 // Metadata rows
                 const metadata = [
-                    ['Geo-Vibes Employee Wellness Report'],
+                    ['Geo-Environmental Intelligence Employee Wellness Report'],
                     ['Generated:', formatExportDate(timestamp)],
                     ['Total Records:', allEmployees.length],
                     ['Applied Filters:', filterInfo],
@@ -1796,9 +1805,9 @@
                 // Create workbook
                 const wb = XLSX.utils.book_new();
                 wb.Props = {
-                    Title: 'Geo-Vibes Wellness Report',
+                    Title: 'Geo-Environmental Intelligence Wellness Report',
                     Subject: 'Employee Wellness Data',
-                    Author: 'Geo-Vibes System',
+                    Author: 'Geo-Environmental Intelligence System',
                     CreatedDate: timestamp
                 };
 
@@ -1995,7 +2004,7 @@
                 doc.setFontSize(22);
                 doc.setTextColor(...colors.primary);
                 doc.setFont('helvetica', 'bold');
-                doc.text('Geo-Vibes Employee Wellness Report', margin + 32, currentY + 10);
+                doc.text('Geo-Environmental Intelligence Employee Wellness Report', margin + 32, currentY + 10);
 
                 doc.setFontSize(10);
                 doc.setTextColor(...colors.textLight);
@@ -2199,11 +2208,11 @@
                     doc.setFontSize(8);
                     doc.setTextColor(...colors.textLight);
                     doc.setFont('helvetica', 'normal');
-                    doc.text(`Geo-Vibes Profile © ${timestamp.getFullYear()} | Confidential Report`, margin, pageHeight - 7);
+                    doc.text(`Geo-Environmental Intelligence © ${timestamp.getFullYear()} | Confidential Report`, margin, pageHeight - 7);
                     doc.text(`Page ${i} of ${pageCount} | Generated: ${formatExportDate(timestamp)}`, pageWidth - margin, pageHeight - 7, { align: 'right' });
                 }
 
-                doc.save(generateFilename('geovibes-wellness-report', 'pdf'));
+                doc.save(generateFilename('geo-env-intelligence-wellness-report', 'pdf'));
                 showToast(`PDF exported successfully: ${allEmployees.length} records, ${pageCount} page(s)`, 'success');
                 toggleExportMenu();
             } catch (error) {
@@ -2316,7 +2325,7 @@
             // Send push notification for critical alerts
             if (signal.severity === 'critical' || signal.type === 'CRITICAL') {
                 sendPushNotification(
-                    'Geo-Vibes Critical Alert',
+                    'Geo-Environmental Intelligence Critical Alert',
                     `${signal.employee}: ${signal.message}`
                 );
             }

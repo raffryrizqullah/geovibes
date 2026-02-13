@@ -1,4 +1,4 @@
-// Geo-Vibes Service Worker - Enables offline functionality
+// Geo-Environmental Intelligence Service Worker - Enables offline functionality
 const CACHE_NAME = 'geovibes-v1';
 const STATIC_ASSETS = [
   '/dashboard/supervisor',
@@ -145,7 +145,7 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification('Geo-Vibes Alert', options)
+    self.registration.showNotification('Geo-Environmental Intelligence Alert', options)
   );
 });
 
