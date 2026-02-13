@@ -1,6 +1,6 @@
 {
-  "name": "Geo-Vibes Supervisor Dashboard",
-  "short_name": "Geo-Vibes",
+  "name": "Geo-Environmental Intelligence Supervisor Dashboard",
+  "short_name": "Geo-Environmental",
   "description": "Employee wellness monitoring dashboard with geo-spatial visualization",
   "start_url": "/dashboard/supervisor",
   "display": "standalone",
